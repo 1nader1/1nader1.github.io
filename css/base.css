@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F4F4F4;
+      color: #09090B;
+    }
+    .font-display { font-family: 'Syne', 'Cairo', 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    #app-scroll-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #F4F4F4;
+      color: #09090B;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    #app-scroll-root.dark-world {
+      background: #070707;
+      color: #FFFFFF;
+    }
+
+    
+    #soft-blur-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 12, 0.55);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    #soft-blur-overlay.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .nr-loop-logo {
+      width: 58px;
+      height: auto;
+      animation: nrPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes nrPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.78; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
