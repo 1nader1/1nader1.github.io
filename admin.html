@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html class="locked" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nader Studio — Portfolio Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070709;
+      --surface: #111115;
+      --surface-2: #18181E;
+      --surface-3: #22222A;
+      --ink: #FFFFFF;
+      --muted: rgba(255, 255, 255, 0.62);
+      --subtle: rgba(255, 255, 255, 0.38);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --accent: #FFFFFF;
+      --accent-ink: #09090B;
+      --ok: #4ADE80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --warn: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --radius: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-size: 15px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Syne', 'Cairo', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    #viewport-shell {
+      min-height: 100vh; width: 100%; max-width: 100%;
+      margin: 0 auto; overflow-x: clip;
+      transition: max-width 0.28s ease, box-shadow 0.28s ease;
+    }
+    body.phone-preview { background: #141418; padding: 18px 10px; }
+    body.phone-preview #viewport-shell {
+      max-width: 412px; min-height: calc(100vh - 36px);
+      background: var(--bg); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 28px; overflow-x: hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.75);
+    }
+
+    /* Hide ugly native scrollbars while keeping smooth swipe scrolling */
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Sticky Top Navigation (Zero-Clip, Always Accessible at Every Width) */
+    .topbar {
+      position: sticky; top: 0; z-index: 60; width: 100%; height: auto;
+      background: rgba(7, 7, 9, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1320px; width: 100%; margin: 0 auto;
+      padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 11px;
+      min-width: 0; flex-shrink: 0; order: 1;
+    }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .brand-logo img { width: 64%; height: 64%; object-fit: contain; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap; }
+    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+
+    .nav-tabs {
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px; border-radius: 18px;
+      overflow: visible; max-width: 100%; min-width: 0;
+      order: 2;
+    }
+    .nav-tab {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      padding: 8px 15px; border-radius: 999px;
+      font-family: 'Syne', 'Cairo', sans-serif;
+      font-size: 12.5px; font-weight: 800; letter-spacing: 0.03em;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-tab:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+    .nav-tab.active { background: var(--accent); color: var(--accent-ink); }
+    .nav-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .top-actions {
+      display: flex; align-items: center; gap: 8px;
+      flex-shrink: 0; order: 3;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 11px; color: var(--muted); white-space: nowrap;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+    .sync-dot.ok { background: var(--ok); }
+    .sync-dot.dirty { background: var(--warn); }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.2s; font-size: 14px;
+    }
+    .icon-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+    .icon-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+    .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .btn {
+      appearance: none; border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--ink);
+      padding: 9px 16px; border-radius: 999px;
+      font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn.solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn.solid:hover { opacity: 0.9; }
+    .btn.danger { color: var(--danger); border-color: rgba(248,113,113,0.35); background: var(--danger-bg); }
+    .btn.sm { padding: 6px 13px; font-size: 12px; }
+    .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    /* Sub-tabs Bar (Always Wrapped & Fully Clickable) */
+    .subtabs-wrap {
+      width: 100%; border-bottom: 1px solid var(--border);
+      background: rgba(17, 17, 21, 0.90);
+      position: relative; z-index: 45;
+    }
+    .subtabs-inner {
+      max-width: 1320px; width: 100%; margin: 0 auto;
+      padding: 6px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+      overflow: visible;
+    }
+    .subtab {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      padding: 13px 14px; border-bottom: 2px solid transparent;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
+      letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: 0.2s;
+    }
+    .subtab:hover { color: var(--ink); }
+    .subtab.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .subtab .cnt { opacity: 0.55; margin-left: 4px; font-weight: 500; }
+
+    /* Main Workspace */
+    .main {
+      max-width: 1320px; width: 100%; margin: 0 auto;
+      padding: 26px 24px 72px;
+    }
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .page-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kicker {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 4px;
+    }
+    .page-title { margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 800; line-height: 1.1; }
+
+    /* Status Banner */
+    .info-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+      background: var(--surface); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px;
+    }
+    .info-banner-text { font-size: 13px; color: var(--muted); line-height: 1.5; min-width: 0; flex: 1; }
+    .info-banner-text strong { color: var(--ink); }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; min-width: 0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .kpi-val { font-size: 32px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-val.empty { color: var(--subtle); }
+    .kpi-delta { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
+    .grid-2-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
+      min-width: 0; overflow-wrap: anywhere;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    /* Clean Empty State */
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.015);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .empty-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--muted);
+    }
+    .empty-title { font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); }
+    .empty-desc { font-size: 13px; color: var(--muted); max-width: 440px; margin: 0; line-height: 1.55; }
+    .empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+
+    /* Empty Chart Skeleton */
+    .chart-empty {
+      height: 190px; border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 46px,
+        rgba(255,255,255,0.04) 47px
+      );
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 16px; text-align: center;
+    }
+
+    /* Accessible Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .input, .textarea, .select {
+      width: 100%; max-width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-family: 'Cairo', sans-serif; font-size: 14.5px; font-weight: 600;
+      transition: border-color 0.2s;
+    }
+    .textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none; border-color: var(--border-strong); background: var(--surface-3);
+    }
+
+    /* Toggle Rows */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .toggle-row:last-child { border-bottom: 0; }
+    .toggle-info { min-width: 0; flex: 1; }
+    .toggle-title { font-size: 14.5px; font-weight: 700; }
+    .toggle-desc { font-size: 12.5px; color: var(--muted); }
+    .switch {
+      position: relative; width: 46px; height: 26px; flex-shrink: 0;
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: 999px; cursor: pointer; transition: 0.2s;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--muted); transition: 0.2s;
+    }
+    .switch.on { background: #FFFFFF; border-color: #FFFFFF; }
+    .switch.on::after { left: 22px; background: #09090B; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1 1 220px; min-width: 0; max-width: 400px; width: 100%;
+      padding: 11px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-family: 'Cairo', sans-serif; font-size: 14px;
+    }
+    .search-input:focus { outline: none; border-color: var(--border-strong); }
+
+    /* Project Item Cards — FIXED zero-overlap grid! */
+    .item-list { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .item-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 14px; align-items: center; width: 100%; max-width: 100%;
+      overflow: hidden; transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .item-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .item-row.dragging { opacity: 0.42; border-style: dashed; }
+    .item-row.drag-over { border-color: #fff !important; box-shadow: 0 -2px 0 0 #fff inset; }
+
+    .row-lead {
+      display: flex; align-items: center; gap: 8px;
+      flex-shrink: 0;
+    }
+    .drag-handle {
+      cursor: grab; user-select: none; color: var(--muted); font-size: 16px;
+      width: 24px; height: 32px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      letter-spacing: -1px; flex-shrink: 0; transition: 0.15s;
+    }
+    .drag-handle:hover { color: var(--ink); background: rgba(255,255,255,0.08); }
+    .drag-handle:active { cursor: grabbing; }
+
+    .item-badge {
+      width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.04em;
+      overflow: hidden;
+    }
+    .item-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .item-body {
+      min-width: 0; overflow-wrap: anywhere; word-break: break-word;
+    }
+    .item-title { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      font-size: 10.5px; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.live { color: var(--ok); background: var(--ok-bg); border-color: rgba(74,222,128,0.28); }
+    .pill.draft { color: var(--warn); background: var(--warn-bg); border-color: rgba(251,191,36,0.28); }
+    .pill.wait { color: var(--warn); background: var(--warn-bg); border-color: rgba(251,191,36,0.28); }
+
+    .item-actions {
+      display: flex; align-items: center; gap: 6px;
+      flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0;
+    }
+
+    /* Drawer Editor */
+    .drawer-bg {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(8px);
+      display: none; justify-content: flex-end;
+    }
+    .drawer-bg.open { display: flex; }
+    .drawer {
+      width: min(520px, 100vw); max-width: 100%; height: 100%;
+      background: var(--surface); border-left: 1px solid var(--border-strong);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .drawer-head {
+      padding: 18px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .drawer-head > div { min-width: 0; }
+    .drawer-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .drawer-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; }
+    .drawer-foot {
+      padding: 14px 20px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Media Manager */
+    .media-mgr {
+      margin-top: 8px; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; background: rgba(255,255,255,0.02);
+    }
+    .media-mgr-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+    .media-tile {
+      position: relative; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; background: rgba(255,255,255,0.03);
+      display: flex; flex-direction: column; cursor: grab; min-width: 0;
+    }
+    .media-tile.dragging { opacity: 0.4; border-style: dashed; }
+    .media-tile.drag-over { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
+    .media-thumb {
+      width: 100%; height: 80px; background: #101014;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-cover-badge {
+      position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 999px;
+      background: #fff; color: #09090b; font-size: 8px; font-weight: 800; letter-spacing: 0.08em;
+    }
+    .media-cap {
+      width: 100%; border: 0; border-top: 1px solid var(--border);
+      background: transparent; color: var(--ink); font-size: 11px; padding: 6px; outline: none;
+    }
+    .media-acts { display: flex; justify-content: space-between; align-items: center; padding: 4px; border-top: 1px solid var(--border); gap: 4px; }
+    .media-btn {
+      flex: 1; font-size: 9.5px; padding: 4px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap;
+    }
+    .media-btn:hover { background: rgba(255,255,255,0.12); }
+    .media-btn.danger:hover { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #FFFFFF; color: #09090B; padding: 11px 20px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none;
+      transition: 0.25s; z-index: 120; box-shadow: 0 14px 40px rgba(0,0,0,0.6);
+      max-width: calc(100vw - 28px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ========== TABLET & MOBILE RESPONSIVE RULES ========== */
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-2-eq, .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 1120px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        gap: 10px;
+      }
+      .brand { order: 1; flex: 1 1 auto; }
+      .top-actions { order: 2; flex-shrink: 0; }
+      .nav-tabs {
+        order: 3; width: 100%;
+        justify-content: center;
+        border-radius: 14px;
+        padding: 5px;
+      }
+      .subtabs-inner { padding: 6px 14px; }
+      .subtab { padding: 9px 11px; font-size: 11px; }
+      .main { padding: 18px 16px 64px; }
+      .card { padding: 16px; }
+      .kpi-card { padding: 16px; }
+      .kpi-val { font-size: 26px; }
+    }
+
+    @media (max-width: 640px) {
+      .sync-label { display: none; }
+      .sync-pill { padding: 9px; }
+      .nav-tab { padding: 7px 11px; font-size: 11px; }
+      .btn.publish-btn { padding: 8px 13px; font-size: 12px; }
+      .search-input { max-width: 100%; flex: 1 1 100%; }
+      .item-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 14px; gap: 12px;
+        align-items: start;
+      }
+      .row-lead { gap: 4px; padding-top: 2px; }
+      .drag-handle { width: 18px; font-size: 14px; }
+      .item-badge { width: 42px; height: 42px; border-radius: 11px; font-size: 13px; }
+      .item-title { font-size: 15px; }
+      .item-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: flex-start;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255,255,255,0.08);
+      }
+      .item-actions .btn.sm { flex: 1; }
+      .drawer-head, .drawer-body, .drawer-foot { padding-left: 16px; padding-right: 16px; }
+      .empty-state { padding: 28px 14px; }
+    }
+
+    /* Phone Preview Toggle mirrors mobile layout cleanly */
+    body.phone-preview .topbar-inner { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
+    body.phone-preview .brand { order: 1; flex: 1; }
+    body.phone-preview .top-actions { order: 2; }
+    body.phone-preview .sync-label { display: none; }
+    body.phone-preview .sync-pill { padding: 9px; }
+    body.phone-preview .nav-tabs { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; border-radius: 14px; }
+    body.phone-preview .nav-tab { padding: 7px 11px; font-size: 11px; }
+    body.phone-preview .subtabs-inner { padding: 0 12px; }
+    body.phone-preview .main { padding: 18px 14px 64px; }
+    body.phone-preview .card { padding: 16px; }
+    body.phone-preview .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    body.phone-preview .kpi-val { font-size: 24px; }
+    body.phone-preview .grid-2,
+    body.phone-preview .grid-2-eq,
+    body.phone-preview .form-grid { grid-template-columns: 1fr; }
+    body.phone-preview .search-input { max-width: 100%; flex: 1 1 100%; }
+    body.phone-preview .item-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: 14px; gap: 12px; align-items: start;
+    }
+    body.phone-preview .row-lead { gap: 4px; padding-top: 2px; }
+    body.phone-preview .drag-handle { width: 18px; font-size: 14px; }
+    body.phone-preview .item-badge { width: 42px; height: 42px; border-radius: 11px; font-size: 13px; }
+    body.phone-preview .item-actions {
+      grid-column: 1 / -1; width: 100%; justify-content: flex-start;
+      padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    body.phone-preview .item-actions .btn.sm { flex: 1; }
+  
+    .confirm-bg {
+      position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,0.62);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .confirm-bg.open { display: flex; }
+    .confirm-card {
+      width: 100%; max-width: 390px; border-radius: 16px; padding: 22px;
+      background: var(--surface, #111114); color: var(--text, #fff);
+      border: 1px solid var(--border, rgba(255,255,255,0.14));
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }
+    .confirm-card h3 { margin: 6px 0 8px; font-size: 18px; }
+    .confirm-card p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted, rgba(255,255,255,0.68)); line-height: 1.6; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  </style>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    html.locked body > *:not(#gate){display:none !important}
+    html:not(.locked) #gate{display:none}
+    html.locked #logout{display:none}
+    #gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0b0b0d;color:#fff;font-family:Cairo,sans-serif;padding:20px}
+    #gate form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
+    #gate input,#gate button{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #333;background:#151518;color:#fff}
+    #gate button{background:#fff;color:#000;font-weight:700;cursor:pointer}
+    #gate button:disabled{opacity:.5}
+    #gate-msg{min-height:1.4em;color:#ff7b7b;font-size:14px;text-align:center}
+    #logout{position:fixed;left:12px;bottom:12px;z-index:9999;padding:8px 14px;border-radius:999px;border:1px solid #555;background:#151518;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="viewport-shell">
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAmMAAAG+CAMAAADoXvMjAAAAWlBMVEVMaXH///////////////////////////////////////////////////////////////////////////////////////////////////////////////////9WBvm3AAAAHXRSTlMAYNDg8ICgQMAQIDBwkFCw7+TE3Oj31Nb7fNhX8433zzEAAAAJcEhZcwAACxIAAAsSAdLdfvwAABUsSURBVHic7Z3pmqu4DkUhgQAhQ/edp3r/17xfJakKEAyS8bBt9vrffVR4xZZlYQqnNDN0bv+JJfq5f99IXxRFp/ovpDz+5O71TwDi5q8O+Xf1TV237fFrgbatS3/Pu2vq0/K/b+RvVv+VkkPbXusy5I/N+KRudXtw+Jcd2+vFt2t9eWrlEbUX95515cnOrhi0pzqiaf3VpV4D2svZU8jny71Sh3O8utSsKxWGo3C8e/iprT+qi9ef4uHi/rfTX61DProKp7m7fU4hCexZV+unAy0np5PZ2V6wB5WLcMp0lsh5jqebi8EQEMKwb1pnvxsn69NWy5I37EEVRLMm3LM6uViinP0kqnpDOI2n5DUC1cnzotmdQv5R1WVrvGeX8R5tf8NdwnnYHM4S1Dn60D/HdtMK5dSwb+5Wz/YWJrkIirfJLMLDquzX/652H85RX78LO/WHo/VSyiyj/C21bbR+fhDa5Tv41B+OY2k5NAuDFulPOdkE629odeHkuE6+cW1ZLMVssqDu6jGcgyKceA8tEBbJg5km4h+iGdVver/1FXk42SvmNC/ro875d1WsHnL9MVLJMs32pzipYxZFFzlzVSRBXYBTZ5lkF/+BYLC9jvmNz/xGhPivaIJMuBLJ9rBQ/nDYXi6LmYy9EK76oQa2XY3kFigSEK5bF0yA89xK9DeEy4CuK5HETWAjsHGH6T2JliDI+0OkYr8sl4ZiJ7AxsK2WP54Xxk9y9VQp7LhWi0epO9lSjjnYny5DTGPrq2XoqeOwEMvOkrEf7E+XUTKL5RQo/OpkXhtAZv4IrKWpBnD24EtTcYwEyBhPZv1iGrRnMk9w3qRZqMRGybFNBQyAUk88KotS2RkofuPEEWkbZ0g/smjdt6bSN2MgnYgYV/tIlYLjbDB7KvDPoj5aQnrptDLEGK1SMPuT3fc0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" alt="Nader Rizq Logo" /></div>
+          <div class="brand-text">
+            <div class="brand-title font-display">NADER STUDIO</div>
+            <div class="brand-sub font-mono">Portfolio Admin</div>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Primary Dashboard Navigation">
+          <button type="button" class="nav-tab active" data-page="overview" onclick="setPage('overview')">Overview</button>
+          <button type="button" class="nav-tab" data-page="design" onclick="setPage('design')">Design</button>
+          <button type="button" class="nav-tab" data-page="software" onclick="setPage('software')">Software</button>
+          <button type="button" class="nav-tab" data-page="inbox" onclick="setPage('inbox')">Inbox <span id="nav-inbox-cnt" style="opacity:0.65;font-size:10px;"></span></button>
+          <button type="button" class="nav-tab" data-page="settings" onclick="setPage('settings')">Settings</button>
+        </nav>
+
+        <div class="top-actions">
+          <span class="sync-pill font-mono" title="Data Sync Status">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span class="sync-label" id="sync-text">Awaiting Sync</span>
+          </span>
+          <button type="button" class="icon-btn" id="phone-btn" onclick="togglePhone()" title="Mobile Preview" aria-label="Toggle Mobile Preview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+          </button>
+          <button type="button" class="btn solid publish-btn" onclick="publishAll()">Save</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="subtabs-wrap" id="subtabs-wrap" style="display:none;">
+      <div class="subtabs-inner" id="subtabs"></div>
+    </div>
+
+    <main class="main" id="workspace" role="main"></main>
+  </div>
+
+  <div class="drawer-bg" id="drawer-bg" onclick="if(event.target===this) closeDrawer()">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div>
+          <div class="kicker font-mono" id="drawer-kicker">EDIT ITEM</div>
+          <h2 class="font-display" id="drawer-title" style="margin:0;font-size:19px;">Project</h2>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeDrawer()" aria-label="Close Editor">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-foot">
+        <button type="button" class="btn danger sm" id="drawer-del" onclick="deleteEditing()">Delete</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn sm" onclick="closeDrawer()">Cancel</button>
+          <button type="button" class="btn solid sm" onclick="saveEditing()">Save Item</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+
+  <div class="confirm-bg" id="confirm-discard-bg" role="alertdialog" aria-modal="true" aria-labelledby="confirm-discard-title" onclick="if(event.target===this) keepEditing()">
+    <div class="confirm-card">
+      <div class="kicker font-mono">UNSAVED CHANGES</div>
+      <h3 class="font-display" id="confirm-discard-title">Discard this project?</h3>
+      <p id="confirm-discard-desc">You haven't clicked Save Item yet. Keep editing or discard this draft?</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn sm" onclick="keepEditing()">Keep Editing</button>
+        <button type="button" class="btn danger sm" id="confirm-discard-btn" onclick="discardEditing()">Discard Project</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Saved</div>
+
+  <script>
+    // Clean, zero-dummy-data state — ready for real website JSON import or Cloud Sync
+    const DEFAULT_STATE = {
+      page: 'overview',
+      subtab: 'all',
+      range: '30d',
+      search: '',
+      dirty: false,
+      settings: {
+        siteTitle: 'NADER NIZAR',
+        siteSubtitle: 'Software Engineer & Art Director',
+        designTitle: 'SHAPING VISUAL IDENTITIES',
+        designSubtitle: 'Graphic Designer • 8 Years Craft',
+        designBio: '',
+        engTitle: 'BUILDING SCALABLE SYSTEMS',
+        engSubtitle: 'Software Engineer • JUST CS ’26',
+        engBio: '',
+        email: '1nader1nizar1@gmail.com',
+        phone: '+962777765515',
+        github: 'https://github.com/1nader1',
+        linkedin: 'https://linkedin.com/in/nader-rizq',
+        behance: '',
+        instagram: '',
+        analyticsOn: false,
+        showDrafts: false,
+        maintenance: false
+      },
+      cloud: {
+        firebaseProjectId: 'nader-portfolio-dash',
+        firebaseApiKey: 'AIzaSyBcLHUKj10kvaInR6Lu2Ofpi7to_-9UJx8',
+        firebaseAuthDomain: 'nader-portfolio-dash.firebaseapp.com',
+        firebaseAppId: '1:686716541023:web:2bfe2d17b3d37a694e23ea',
+        firebaseMeasurementId: 'G-M4QYEML15Q',
+        adminEmail: '1nader1nizar1@gmail.com',
+        cloudinaryName: 'iwzasyb8',
+        cloudinaryPreset: 'portfolio_unsigned',
+        formspreeEndpoint: '',
+        analyticsEndpoint: ''
+      },
+      analytics: null,
+      design: {
+        branding: [],
+        logos: [],
+        posters: [],
+        social: [],
+        uiux: []
+      },
+      software: {
+        fullstack: [],
+        frontend: [],
+        backend: [],
+        mobile: [],
+        uiux: []
+      },
+      inbox: []
+    };
+
+    const DASH_LS_KEY = 'nader_admin_dashboard_state_v4';
+    const STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let editing = null;
+
+    try {
+      const savedRaw = localStorage.getItem(DASH_LS_KEY);
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed.settings) Object.assign(STATE.settings, parsed.settings);
+        if (parsed.design) Object.assign(STATE.design, parsed.design);
+        if (parsed.software) Object.assign(STATE.software, parsed.software);
+        if (parsed.cloud) Object.assign(STATE.cloud, parsed.cloud);
+        if (!STATE.cloud.cloudinaryName) STATE.cloud.cloudinaryName = 'iwzasyb8';
+        if (Array.isArray(parsed.inbox)) STATE.inbox = parsed.inbox;
+        if (parsed.analytics) STATE.analytics = parsed.analytics;
+      }
+    } catch (_) {}
+
+    function isCloudConfigured() {
+      return Boolean(STATE.cloud && STATE.cloud.firebaseProjectId && STATE.cloud.firebaseApiKey);
+    }
+    function designProjectCount() {
+      return Object.values(STATE.design).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0);
+    }
+    function softwareProjectCount() {
+      return Object.values(STATE.software).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0);
+    }
+    function totalProjectCount() {
+      return designProjectCount() + softwareProjectCount();
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+    function updateSyncBadge() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+      if (!dot || !txt) return;
+      if (STATE.dirty) {
+        dot.className = 'sync-dot dirty';
+        txt.textContent = 'Unsaved';
+      } else if (isCloudConfigured()) {
+        dot.className = 'sync-dot ok';
+        txt.textContent = 'Keys Ready';
+      } else if (totalProjectCount() > 0) {
+        dot.className = 'sync-dot ok';
+        txt.textContent = 'Saved Local';
+      } else {
+        dot.className = 'sync-dot';
+        txt.textContent = 'Awaiting Sync';
+      }
+    }
+    function persistLocal() {
+      try {
+        localStorage.setItem(DASH_LS_KEY, JSON.stringify({
+          settings: STATE.settings,
+          design: STATE.design,
+          software: STATE.software,
+          cloud: STATE.cloud,
+          inbox: STATE.inbox,
+          analytics: STATE.analytics
+        }));
+      } catch (_) {}
+    }
+    function markDirty() {
+      STATE.dirty = true;
+      updateSyncBadge();
+      persistLocal();
+    }
+    function publishAll() {
+      STATE.dirty = false;
+      persistLocal();
+      updateSyncBadge();
+      toast(isCloudConfigured() ? 'Saved locally — ready to sync with Firebase' : 'Saved locally in browser');
+    }
+    function resetAllLocal() {
+      if (!confirm('Clear all locally saved dashboard changes?')) return;
+      try { localStorage.removeItem(DASH_LS_KEY); } catch (_) {}
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      Object.assign(STATE, fresh);
+      render();
+      toast('Reset to clean awaiting state');
+    }
+    function togglePhone() {
+      document.body.classList.toggle('phone-preview');
+    }
+    function setPage(p) {
+      STATE.page = p;
+      STATE.subtab = 'all';
+      STATE.search = '';
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+      render();
+    }
+    function setSubtab(st) {
+      STATE.subtab = st;
+      render();
+    }
+
+    function renderSubtabs() {
+      const wrap = document.getElementById('subtabs-wrap');
+      const inner = document.getElementById('subtabs');
+      const navInbox = document.getElementById('nav-inbox-cnt');
+      const unread = STATE.inbox.filter(x => x.unread).length;
+      if (navInbox) navInbox.textContent = unread ? `(${unread})` : '';
+
+      if (STATE.page === 'design') {
+        wrap.style.display = 'block';
+        const d = STATE.design;
+        const total = designProjectCount();
+        const list = [
+          ['all', 'All Design', total],
+          ['branding', 'Branding', d.branding.length],
+          ['logos', 'Logos', d.logos.length],
+          ['posters', 'Posters', d.posters.length],
+          ['social', 'Social', d.social.length],
+          ['uiux', 'UI / UX', d.uiux.length]
+        ];
+        inner.innerHTML = list.map(([k,l,c]) => `<button type="button" class="subtab ${STATE.subtab===k?'active':''}" onclick="setSubtab('${k}')">${l}<span class="cnt">(${c})</span></button>`).join('');
+      } else if (STATE.page === 'software') {
+        wrap.style.display = 'block';
+        const s = STATE.software;
+        const total = softwareProjectCount();
+        const list = [
+          ['all', 'All Software', total],
+          ['fullstack', 'Full-Stack', s.fullstack.length],
+          ['frontend', 'Front-End', s.frontend.length],
+          ['backend', 'Back-End', s.backend.length],
+          ['mobile', 'Mobile', s.mobile.length],
+          ['uiux', 'UI / UX', s.uiux.length]
+        ];
+        inner.innerHTML = list.map(([k,l,c]) => `<button type="button" class="subtab ${STATE.subtab===k?'active':''}" onclick="setSubtab('${k}')">${l}<span class="cnt">(${c})</span></button>`).join('');
+      } else {
+        wrap.style.display = 'none';
+        inner.innerHTML = '';
+      }
+    }
+
+    function renderAnalytics() {
+      const totalProj = totalProjectCount();
+      const inboxCount = STATE.inbox.length;
+      const connected = Boolean(STATE.analytics && STATE.settings.analyticsOn);
+      return `
+        <div class="page-head">
+          <div>
+            <div class="kicker font-mono">REAL TELEMETRY &amp; STATUS</div>
+            <h1 class="page-title font-display">Overview</h1>
+          </div>
+          <div class="page-head-actions">
+            ${['7d','30d','90d'].map(r => `<button type="button" class="btn sm ${STATE.range===r?'solid':''}" onclick="STATE.range='${r}';render();">${r.toUpperCase()}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <div class="info-banner-text">
+            <strong>Clean slate — no mock numbers.</strong> This dashboard is waiting for live analytics &amp; real website project data. Import your portfolio JSON or configure your live endpoint in <strong>Settings → Cloud Sync</strong>.
+          </div>
+          <div class="page-head-actions">
+            <label class="btn sm solid" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
+            <button type="button" class="btn sm" onclick="setPage('settings')">Cloud Setup</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid" aria-label="Key Metrics">
+          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('design')">
+            <span class="kpi-label font-mono">Design Works</span>
+            <span class="kpi-val font-display ${designProjectCount() ? '' : 'empty'}">${designProjectCount()}</span>
+            <span class="kpi-delta font-mono">Branding, Logos, Posters, Social, UI</span>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('software')">
+            <span class="kpi-label font-mono">Software Systems</span>
+            <span class="kpi-val font-display ${softwareProjectCount() ? '' : 'empty'}">${softwareProjectCount()}</span>
+            <span class="kpi-delta font-mono">Full-Stack, Front-End, Back-End, Mobile</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label font-mono">Total Visits</span>
+            <span class="kpi-val font-display empty">—</span>
+            <span class="kpi-delta font-mono">${connected ? 'Live' : 'Awaiting analytics'}</span>
+          </div>
+          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('inbox')">
+            <span class="kpi-label font-mono">Inbox Messages</span>
+            <span class="kpi-val font-display ${inboxCount ? '' : 'empty'}">${inboxCount}</span>
+            <span class="kpi-delta font-mono">${inboxCount ? 'View briefs' : 'No inquiries yet'}</span>
+          </div>
+        </section>
+
+        <div class="grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Visits Overview</h2>
+                <div class="card-sub font-mono">Range: ${STATE.range.toUpperCase()}</div>
+              </div>
+              <span class="pill wait font-mono">Awaiting Data</span>
+            </div>
+            <div class="chart-empty">
+              <strong style="font-size:14px;">No traffic data recorded yet</strong>
+              <span style="font-size:12px;color:var(--muted);max-width:340px;">Connect Firebase (GA4 Measurement ID) or an analytics endpoint to populate real visitor charts here.</span>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <h2 class="card-title font-display">Top Projects</h2>
+              <span class="card-sub font-mono">Most opened</span>
+            </div>
+            <div class="empty-state" style="padding:26px 14px;">
+              <div class="empty-icon font-mono">0</div>
+              <p class="empty-title">Waiting for real project views</p>
+              <p class="empty-desc">Rankings appear automatically once live projects and tracking events are connected.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq" style="margin-top:16px;">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <h2 class="card-title font-display">Audience Split</h2>
+              <span class="pill font-mono">No Telemetry</span>
+            </div>
+            <p style="font-size:13px;color:var(--muted);margin:0;">Device &amp; discipline ratios (Mobile vs Desktop, Design vs Software) will compute automatically from real sessions.</p>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head">
+              <h2 class="card-title font-display">Live Sync Checklist</h2>
+              <span class="pill ${isCloudConfigured()?'live':'wait'} font-mono">${isCloudConfigured()?'Configured':'Pending'}</span>
+            </div>
+            <div class="toggle-row" style="padding:10px 0;">
+              <div class="toggle-info"><div class="toggle-title" style="font-size:13.5px;">Portfolio JSON / Projects</div><div class="toggle-desc">${totalProj ? `${totalProj} projects loaded` : 'Not imported yet'}</div></div>
+              <span class="pill ${totalProj?'live':'wait'} font-mono">${totalProj?'Ready':'Waiting'}</span>
+            </div>
+            <div class="toggle-row" style="padding:10px 0;">
+              <div class="toggle-info"><div class="toggle-title" style="font-size:13.5px;">Firebase &amp; Cloudinary Keys</div><div class="toggle-desc">${isCloudConfigured() ? 'Firebase keys saved' : 'Add Firebase keys in Settings'}</div></div>
+              <span class="pill ${isCloudConfigured()?'live':'wait'} font-mono">${isCloudConfigured()?'Ready':'Waiting'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function fieldInput(key, label, full=false, area=false, placeholder='') {
+      const val = esc(STATE.settings[key]);
+      return `<div class="field ${full?'full':''}">
+        <label for="set-${key}">${label}</label>
+        ${area
+          ? `<textarea class="textarea" id="set-${key}" placeholder="${esc(placeholder)}" oninput="STATE.settings.${key}=this.value;markDirty();">${val}</textarea>`
+          : `<input class="input" id="set-${key}" value="${val}" placeholder="${esc(placeholder)}" oninput="STATE.settings.${key}=this.value;markDirty();" />`}
+      </div>`;
+    }
+    function toggleRow(key, title, desc) {
+      const on = !!STATE.settings[key];
+      return `<div class="toggle-row">
+        <div class="toggle-info"><div class="toggle-title">${title}</div><div class="toggle-desc">${desc}</div></div>
+        <button type="button" class="switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${title}" onclick="STATE.settings.${key}=!STATE.settings.${key};markDirty();render();"></button>
+      </div>`;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="page-head">
+          <div>
+            <div class="kicker font-mono">SITE PROFILE, SYNC &amp; CONTROLS</div>
+            <h1 class="page-title font-display">Settings</h1>
+          </div>
+          <div class="page-head-actions">
+            <label class="btn sm" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
+            <button type="button" class="btn sm" onclick="exportConfig()">Export JSON</button>
+            <button type="button" class="btn sm danger" onclick="resetAllLocal()">Reset</button>
+            <button type="button" class="btn sm solid" onclick="publishAll()">Save Settings</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 class="card-title font-display">Profile &amp; Hero Copy</h2><span class="card-sub font-mono">Editable</span></div>
+          <div class="form-grid">
+            ${fieldInput('siteTitle', 'Gateway Main Title')}
+            ${fieldInput('siteSubtitle', 'Gateway Subtitle')}
+            ${fieldInput('designTitle', 'Design Hero Title')}
+            ${fieldInput('designSubtitle', 'Design Hero Subtitle')}
+            ${fieldInput('designBio', 'Design Bio', true, true, 'Short intro for Graphic Design world...')}
+            ${fieldInput('engTitle', 'Software Hero Title')}
+            ${fieldInput('engSubtitle', 'Software Hero Subtitle')}
+            ${fieldInput('engBio', 'Software Bio', true, true, 'Short intro for Software Engineering world...')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title font-display">Cloud Sync</h2>
+            <span class="sync-status font-mono"><span class="sync-dot ${isCloudConfigured()?'ok':''}"></span>${isCloudConfigured()?'Keys Configured':'Awaiting Keys'}</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.6;">Connect <strong>Firebase</strong> (Firestore + Auth + Analytics), <strong>Cloudinary</strong> (images/GIFs), and an optional <strong>Formspree</strong> endpoint for instant email alerts. Until connected, changes stay safely in local storage and export as JSON.</p>
+          <div class="form-grid">
+            <div class="field"><label for="cl-fb-proj">Firebase Project ID</label><input class="input" id="cl-fb-proj" value="${esc(STATE.cloud.firebaseProjectId||'')}" placeholder="nader-portfolio" oninput="saveCloudField('firebaseProjectId',this.value)" /></div>
+            <div class="field"><label for="cl-fb-key">Firebase Web API Key</label><input class="input" id="cl-fb-key" value="${esc(STATE.cloud.firebaseApiKey||'')}" placeholder="AIzaSy..." oninput="saveCloudField('firebaseApiKey',this.value)" /></div>
+            <div class="field"><label for="cl-fb-auth">Firebase Auth Domain</label><input class="input" id="cl-fb-auth" value="${esc(STATE.cloud.firebaseAuthDomain||'')}" placeholder="nader-portfolio.firebaseapp.com" oninput="saveCloudField('firebaseAuthDomain',this.value)" /></div>
+            <div class="field"><label for="cl-fb-app">Firebase App ID</label><input class="input" id="cl-fb-app" value="${esc(STATE.cloud.firebaseAppId||'')}" placeholder="1:123456:web:abc..." oninput="saveCloudField('firebaseAppId',this.value)" /></div>
+            <div class="field"><label for="cl-fb-ga">Measurement ID (GA4)</label><input class="input" id="cl-fb-ga" value="${esc(STATE.cloud.firebaseMeasurementId||'')}" placeholder="G-XXXXXXXXXX" oninput="saveCloudField('firebaseMeasurementId',this.value)" /></div>
+            <div class="field"><label for="cl-admin">Admin Email (Auth Lock)</label><input class="input" id="cl-admin" value="${esc(STATE.cloud.adminEmail||'')}" placeholder="1nader1nizar1@gmail.com" oninput="saveCloudField('adminEmail',this.value)" /></div>
+            <div class="field"><label for="cl-cd-name">Cloudinary Cloud Name</label><input class="input" id="cl-cd-name" value="${esc(STATE.cloud.cloudinaryName||'')}" placeholder="your-cloud-name" oninput="saveCloudField('cloudinaryName',this.value)" /></div>
+            <div class="field"><label for="cl-cd-preset">Cloudinary Unsigned Preset</label><input class="input" id="cl-cd-preset" value="${esc(STATE.cloud.cloudinaryPreset||'')}" placeholder="portfolio_unsigned" oninput="saveCloudField('cloudinaryPreset',this.value)" /></div>
+            <div class="field"><label for="cl-fs-url">Formspree Endpoint (optional)</label><input class="input" id="cl-fs-url" value="${esc(STATE.cloud.formspreeEndpoint||'')}" placeholder="https://formspree.io/f/xxxxxxx" oninput="saveCloudField('formspreeEndpoint',this.value)" /></div>
+            <div class="field"><label for="cl-an-url">Custom Analytics URL (optional)</label><input class="input" id="cl-an-url" value="${esc(STATE.cloud.analyticsEndpoint||'')}" placeholder="https://..." oninput="saveCloudField('analyticsEndpoint',this.value)" /></div>
+          </div>
+        </div>
+
+        <div class="grid-2-eq">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head"><h2 class="card-title font-display">Contact &amp; Social</h2></div>
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              ${fieldInput('email', 'Email Address')}
+              ${fieldInput('phone', 'Phone Number')}
+              ${fieldInput('github', 'GitHub URL')}
+              ${fieldInput('linkedin', 'LinkedIn URL')}
+              ${fieldInput('behance', 'Behance URL', false, false, 'https://behance.net/...')}
+              ${fieldInput('instagram', 'Instagram URL', false, false, 'https://instagram.com/...')}
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head"><h2 class="card-title font-display">Site Controls</h2></div>
+            ${toggleRow('analyticsOn', 'Analytics Tracking', 'Enable once a live endpoint is connected')}
+            ${toggleRow('showDrafts', 'Show Drafts in Preview', 'Display unpublished projects while editing')}
+            ${toggleRow('maintenance', 'Maintenance Mode', 'Show temporary banner to visitors')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInbox() {
+      return `
+        <div class="page-head">
+          <div><div class="kicker font-mono">CLIENT BRIEFS &amp; INQUIRIES</div><h1 class="page-title font-display">Inbox</h1></div>
+          ${STATE.inbox.length ? `<button type="button" class="btn sm" onclick="STATE.inbox.forEach(x=>x.unread=false);markDirty();render();">Mark All Read</button>` : ''}
+        </div>
+        ${STATE.inbox.length
+          ? `<div class="item-list">${STATE.inbox.map((m, i) => `
+              <div class="item-row">
+                <div class="row-lead"><div class="item-badge font-display">${esc((m.from||'IN').slice(0,2).toUpperCase())}</div></div>
+                <div class="item-body">
+                  <div class="item-title">${esc(m.from)}</div>
+                  <div class="item-sub">${esc(m.topic)}</div>
+                  <div class="pills font-mono">
+                    <span class="pill ${m.unread?'draft':'live'}">${m.unread?'Unread':'Read'}</span>
+                    <span class="pill">${esc(m.world||'')}</span>
+                    <span class="pill">${esc(m.time||'')}</span>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="btn sm" onclick="STATE.inbox[${i}].unread=!STATE.inbox[${i}].unread;markDirty();render();">${m.unread?'Mark Read':'Unread'}</button>
+                </div>
+              </div>`).join('')}</div>`
+          : `<div class="card"><div class="empty-state">
+               <div class="empty-icon font-mono">✉</div>
+               <p class="empty-title">No real inquiries yet</p>
+               <p class="empty-desc">Connect Firebase Firestore (inquiries collection) or Formspree to receive real client briefs right here.</p>
+             </div></div>`}
+      `;
+    }
+
+    function getRows(scope) {
+      const src = STATE[scope];
+      const q = STATE.search.trim().toLowerCase();
+      const cats = STATE.subtab === 'all' ? Object.keys(src) : [STATE.subtab];
+      const out = [];
+      cats.forEach(cat => {
+        (src[cat] || []).forEach((item, idx) => {
+          if (!q || (item.title + ' ' + item.sub + ' ' + (item.tags||[]).join(' ')).toLowerCase().includes(q)) {
+            out.push({ scope, cat, idx, item });
+          }
+        });
+      });
+      return out;
+    }
+
+    function renderItemsPage(scope, title, kicker) {
+      const rows = getRows(scope);
+      const isSearchEmpty = STATE.search.trim().length > 0 && rows.length === 0;
+      return `
+        <div class="page-head">
+          <div><div class="kicker font-mono">${kicker}</div><h1 class="page-title font-display">${title}</h1></div>
+          <div class="page-head-actions">
+            <label class="btn sm" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
+            <button type="button" class="btn sm solid" onclick="addNewItem('${scope}')">+ Add Project</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input class="search-input" type="search" placeholder="Search title, subtitle, or tag..." value="${esc(STATE.search)}" oninput="STATE.search=this.value;renderWorkspaceOnly();" />
+          <span class="pill font-mono">${rows.length} items</span>
+        </div>
+
+        <div class="item-list" id="rows-container">
+          ${rows.length
+            ? rows.map(r => renderItemRow(r)).join('')
+            : (isSearchEmpty
+                ? `<div class="card" style="text-align:center;color:var(--muted);">No projects match your search.</div>`
+                : `<div class="card"><div class="empty-state">
+                     <div class="empty-icon font-mono">+</div>
+                     <p class="empty-title">Awaiting real projects from your website</p>
+                     <p class="empty-desc">No placeholder projects are loaded here so nothing gets mixed up. Import your real website JSON config, connect Firebase Firestore, or add a project manually.</p>
+                     <div class="empty-actions">
+                       <label class="btn sm solid" style="cursor:pointer;">Import Website JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
+                       <button type="button" class="btn sm" onclick="addNewItem('${scope}')">+ Add Manually</button>
+                     </div>
+                   </div></div>`)}
+        </div>
+      `;
+    }
+
+    function renderItemRow({ scope, cat, idx, item }) {
+      const isFirst = idx === 0;
+      const isLast = idx === STATE[scope][cat].length - 1;
+      const imgCount = Array.isArray(item.images) ? item.images.length : (item.count || 0);
+      const coverSrc = Array.isArray(item.images) && item.images[0] && item.images[0].src ? item.images[0].src : '';
+      return `
+        <div class="item-row" draggable="true" data-scope="${scope}" data-cat="${cat}" data-idx="${idx}"
+             ondragstart="onRowDragStart(event,'${scope}','${cat}',${idx})"
+             ondragover="onRowDragOver(event,'${scope}','${cat}')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="onRowDrop(event,'${scope}','${cat}',${idx})"
+             ondragend="onRowDragEnd()">
+          <div class="row-lead">
+            <span class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder">⋮⋮</span>
+            <div class="item-badge font-display">${coverSrc ? `<img src="${esc(coverSrc)}" alt="${esc(item.title)}" />` : esc(item.badge || 'PR')}</div>
+          </div>
+          <div class="item-body">
+            <div class="item-title">${esc(item.title)}</div>
+            <div class="item-sub">${esc(item.sub)}</div>
+            <div class="pills font-mono">
+              <span class="pill ${item.status==='live'?'live':'draft'}">${item.status==='live'?'Live':'Draft'}</span>
+              <span class="pill">${cat.toUpperCase()}</span>
+              ${item.year ? `<span class="pill">${esc(item.year)}</span>` : ''}
+              <span class="pill">${imgCount} img</span>
+              ${(item.tags||[]).map(t => `<span class="pill">${esc(t)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="icon-btn" title="Move Up" aria-label="Move Up" ${isFirst?'disabled':''} onclick="moveItem('${scope}','${cat}',${idx},-1)">↑</button>
+            <button type="button" class="icon-btn" title="Move Down" aria-label="Move Down" ${isLast?'disabled':''} onclick="moveItem('${scope}','${cat}',${idx},1)">↓</button>
+            <button type="button" class="btn sm" onclick="toggleStatus('${scope}','${cat}','${item.id}')">${item.status==='live'?'Hide':'Publish'}</button>
+            <button type="button" class="btn sm solid" onclick="openEditor('${scope}','${cat}','${item.id}')">Edit</button>
+          </div>
+        </div>`;
+    }
+
+    function moveItem(scope, cat, idx, dir) {
+      const arr = STATE[scope][cat];
+      const ni = idx + dir;
+      if (ni < 0 || ni >= arr.length) return;
+      [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
+      markDirty();
+      render();
+      toast('Order updated');
+    }
+    function toggleStatus(scope, cat, id) {
+      const it = STATE[scope][cat].find(x => x.id === id);
+      if (!it) return;
+      it.status = it.status === 'live' ? 'draft' : 'live';
+      markDirty();
+      render();
+      toast(it.status === 'live' ? 'Published' : 'Moved to draft');
+    }
+    function snapshotForm(draft) {
+      const t = document.getElementById('ed-title');
+      if (!t) return JSON.stringify(draft);
+      return JSON.stringify({
+        title: t.value.trim(),
+        sub: document.getElementById('ed-sub').value.trim(),
+        badge: document.getElementById('ed-badge').value.trim().toUpperCase(),
+        year: document.getElementById('ed-year').value.trim(),
+        status: document.getElementById('ed-status').value,
+        tags: document.getElementById('ed-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+        url: document.getElementById('ed-url').value.trim(),
+        github: document.getElementById('ed-gh').value.trim(),
+        images: Array.isArray(draft.images) ? draft.images : []
+      });
+    }
+
+    function addNewItem(scope) {
+      const cat = STATE.subtab !== 'all' ? STATE.subtab : Object.keys(STATE[scope])[0];
+      const draft = {
+        id: 'proj-' + Date.now(), badge: 'PR', title: 'NEW PROJECT', sub: '',
+        year: '2026', count: 0, status: 'draft', tags: [], url: '', github: '', images: []
+      };
+      openEditor(scope, cat, null, draft);
+    }
+
+    function openEditor(scope, cat, id, newDraft) {
+      const isNew = !!newDraft;
+      const source = isNew ? newDraft : STATE[scope][cat].find(x => x.id === id);
+      if (!source) return;
+      const draft = JSON.parse(JSON.stringify(source));
+      if (!Array.isArray(draft.images)) draft.images = [];
+      const it = draft;
+      editing = { scope, cat, id: draft.id, isNew, draft, initialSnap: '' };
+      const delBtn = document.getElementById('drawer-del');
+      if (delBtn) delBtn.style.display = isNew ? 'none' : 'inline-flex';
+      document.getElementById('drawer-kicker').textContent = isNew
+        ? `ADD PROJECT // ${cat.toUpperCase()}`
+        : `${scope.toUpperCase()} // ${cat.toUpperCase()}`;
+      document.getElementById('drawer-title').textContent = isNew ? 'New Project' : it.title;
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="form-grid" style="grid-template-columns:1fr;">
+          <div class="field"><label for="ed-title">Title</label><input class="input" id="ed-title" value="${esc(it.title)}" /></div>
+          <div class="field"><label for="ed-sub">Subtitle</label><input class="input" id="ed-sub" value="${esc(it.sub)}" placeholder="Short real description" /></div>
+          <div class="form-grid">
+            <div class="field"><label for="ed-badge">Badge (2 letters)</label><input class="input" id="ed-badge" maxlength="3" value="${esc(it.badge)}" /></div>
+            <div class="field"><label for="ed-year">Year</label><input class="input" id="ed-year" value="${esc(it.year)}" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="ed-status">Status</label>
+              <select class="select" id="ed-status">
+                <option value="live" ${it.status==='live'?'selected':''}>Live</option>
+                <option value="draft" ${it.status==='draft'?'selected':''}>Draft</option>
+              </select>
+            </div>
+            <div class="field"><label for="ed-count">Assets Count</label><input class="input" id="ed-count" type="number" min="0" value="${it.count||0}" readonly /></div>
+          </div>
+          <div class="field"><label for="ed-tags">Tags (comma separated)</label><input class="input" id="ed-tags" value="${esc((it.tags||[]).join(', '))}" placeholder="RTL, Identity, .NET 8" /></div>
+          <div class="field"><label for="ed-url">Live Preview URL (optional)</label><input class="input" id="ed-url" value="${esc(it.url||'')}" placeholder="https://..." /></div>
+          <div class="field"><label for="ed-gh">GitHub URL (optional)</label><input class="input" id="ed-gh" value="${esc(it.github||'')}" placeholder="https://github.com/..." /></div>
+          <div class="field">
+            <label>Project Images &amp; Screens (Drag to Reorder)</label>
+            <div class="media-mgr">
+              <div class="media-mgr-bar">
+                <label class="btn sm solid" style="cursor:pointer;">+ Upload<input type="file" accept="image/*" multiple style="display:none;" onchange="handleMediaUpload(this)" /></label>
+                <input class="input" id="ed-img-url" placeholder="Or paste image URL..." style="flex:1 1 140px;min-width:0;padding:7px 10px;font-size:12px;" />
+                <button type="button" class="btn sm" onclick="addMediaByUrl()">Add</button>
+              </div>
+              <div class="media-grid" id="ed-media-grid"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      renderMediaGrid();
+      editing.initialSnap = snapshotForm(draft);
+      document.getElementById('drawer-bg').classList.add('open');
+    }
+    function hasUnsavedEditorChanges() {
+      if (!editing) return false;
+      if (editing.isNew) return true;
+      return snapshotForm(editing.draft) !== editing.initialSnap;
+    }
+    function closeDrawer(force) {
+      if (!editing) return;
+      if (!force && hasUnsavedEditorChanges()) {
+        const titleEl = document.getElementById('confirm-discard-title');
+        const descEl = document.getElementById('confirm-discard-desc');
+        const btnEl = document.getElementById('confirm-discard-btn');
+        if (titleEl) titleEl.textContent = editing.isNew ? 'Discard new project?' : 'Discard unsaved changes?';
+        if (descEl) descEl.textContent = editing.isNew
+          ? "You haven't clicked Save Item yet. Keep editing or discard this project?"
+          : "You have unsaved edits. Keep editing or discard your changes?";
+        if (btnEl) btnEl.textContent = editing.isNew ? 'Discard Project' : 'Discard Changes';
+        document.getElementById('confirm-discard-bg').classList.add('open');
+        return;
+      }
+      document.getElementById('confirm-discard-bg').classList.remove('open');
+      document.getElementById('drawer-bg').classList.remove('open');
+      editing = null;
+    }
+    function keepEditing() {
+      document.getElementById('confirm-discard-bg').classList.remove('open');
+    }
+    function discardEditing() {
+      const wasNew = editing && editing.isNew;
+      closeDrawer(true);
+      toast(wasNew ? 'Project discarded' : 'Changes discarded');
+    }
+    function saveEditing() {
+      if (!editing) return;
+      const it = editing.draft;
+      it.title = document.getElementById('ed-title').value.trim() || it.title;
+      it.sub = document.getElementById('ed-sub').value.trim();
+      it.badge = document.getElementById('ed-badge').value.trim().toUpperCase() || it.badge;
+      it.year = document.getElementById('ed-year').value.trim() || it.year;
+      it.status = document.getElementById('ed-status').value;
+      it.count = Array.isArray(it.images) ? it.images.length : 0;
+      it.tags = document.getElementById('ed-tags').value.split(',').map(x => x.trim()).filter(Boolean);
+      it.url = document.getElementById('ed-url').value.trim();
+      it.github = document.getElementById('ed-gh').value.trim();
+      const arr = STATE[editing.scope][editing.cat];
+      const wasNew = editing.isNew;
+      if (wasNew) {
+        arr.unshift(it);
+      } else {
+        const idx = arr.findIndex(x => x.id === editing.id);
+        if (idx !== -1) arr[idx] = it;
+      }
+      markDirty();
+      closeDrawer(true);
+      render();
+      toast(wasNew ? 'Project added' : 'Saved item');
+    }
+    function deleteEditing() {
+      if (!editing || editing.isNew) return;
+      STATE[editing.scope][editing.cat] = STATE[editing.scope][editing.cat].filter(x => x.id !== editing.id);
+      markDirty();
+      closeDrawer(true);
+      render();
+      toast('Item deleted');
+    }
+
+    function saveCloudField(key, val) {
+      STATE.cloud[key] = val.trim();
+      markDirty();
+    }
+    function exportConfig() {
+      const blob = new Blob([JSON.stringify({
+        settings: STATE.settings,
+        design: STATE.design,
+        software: STATE.software,
+        cloud: STATE.cloud,
+        inbox: STATE.inbox
+      }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nader-portfolio-config.json';
+      a.click();
+      toast('Exported nader-portfolio-config.json');
+    }
+    function importConfig(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.settings) Object.assign(STATE.settings, parsed.settings);
+          if (parsed.design) Object.assign(STATE.design, parsed.design);
+          if (parsed.software) Object.assign(STATE.software, parsed.software);
+          if (!parsed.design && parsed.frontend) {
+            ['branding','logos','posters','social','uiux'].forEach(k => { if (Array.isArray(parsed.frontend[k])) STATE.design[k] = parsed.frontend[k]; });
+          }
+          if (!parsed.software && parsed.backend) {
+            if (Array.isArray(parsed.backend.fullstack)) STATE.software.fullstack = parsed.backend.fullstack;
+            if (Array.isArray(parsed.backend.api)) STATE.software.backend = parsed.backend.api;
+            if (Array.isArray(parsed.backend.mobile)) STATE.software.mobile = parsed.backend.mobile;
+          }
+          if (parsed.cloud) Object.assign(STATE.cloud, parsed.cloud);
+          if (Array.isArray(parsed.inbox)) STATE.inbox = parsed.inbox;
+          STATE.dirty = false;
+          persistLocal();
+          render();
+          toast('Imported real config successfully');
+        } catch (_) { toast('Invalid JSON file'); }
+      };
+      r.readAsText(file);
+      input.value = '';
+    }
+
+    function renderWorkspaceOnly() {
+      const el = document.getElementById('rows-container');
+      if (!el) return;
+      const rows = getRows(STATE.page);
+      el.innerHTML = rows.length ? rows.map(r => renderItemRow(r)).join('') : `<div class="card" style="text-align:center;color:var(--muted);">No matching items.</div>`;
+    }
+
+    function render() {
+      renderSubtabs();
+      updateSyncBadge();
+      const ws = document.getElementById('workspace');
+      if (STATE.page === 'overview') ws.innerHTML = renderAnalytics();
+      else if (STATE.page === 'design') ws.innerHTML = renderItemsPage('design', 'Design', 'BRANDING, LOGOS, POSTERS, SOCIAL &amp; UI/UX');
+      else if (STATE.page === 'software') ws.innerHTML = renderItemsPage('software', 'Software', 'FULL-STACK, FRONT-END, BACK-END, MOBILE &amp; UI/UX');
+      else if (STATE.page === 'inbox') ws.innerHTML = renderInbox();
+      else if (STATE.page === 'settings') ws.innerHTML = renderSettings();
+    }
+
+    // Row drag-and-drop
+    let _dragRow = null;
+    function onRowDragStart(e, scope, cat, idx) {
+      _dragRow = { scope, cat, idx };
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', `${scope}:${cat}:${idx}`); } catch (_) {}
+      e.currentTarget.classList.add('dragging');
+    }
+    function onRowDragOver(e, scope, cat) {
+      if (!_dragRow || _dragRow.scope !== scope || _dragRow.cat !== cat) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+    function onRowDrop(e, scope, cat, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!_dragRow || _dragRow.scope !== scope || _dragRow.cat !== cat) return;
+      const from = _dragRow.idx;
+      if (from === targetIdx) return;
+      const arr = STATE[scope][cat];
+      const [moved] = arr.splice(from, 1);
+      arr.splice(targetIdx, 0, moved);
+      _dragRow = null;
+      markDirty();
+      render();
+      toast('Reordered');
+    }
+    function onRowDragEnd() {
+      _dragRow = null;
+      document.querySelectorAll('.item-row.dragging, .item-row.drag-over').forEach(el => el.classList.remove('dragging', 'drag-over'));
+    }
+
+    // Media manager inside drawer
+    let _dragMediaIdx = null;
+    function getEditingItem() {
+      if (!editing) return null;
+      return editing.draft || null;
+    }
+    function renderMediaGrid() {
+      const it = getEditingItem();
+      const grid = document.getElementById('ed-media-grid');
+      if (!it || !grid) return;
+      if (!Array.isArray(it.images)) it.images = [];
+      const countInp = document.getElementById('ed-count');
+      if (countInp) countInp.value = it.images.length;
+      if (!it.images.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;font-size:11.5px;color:var(--muted);text-align:center;padding:12px;">No images yet. Upload from device or paste a URL above.</div>`;
+        return;
+      }
+      grid.innerHTML = it.images.map((m, i) => `
+        <div class="media-tile" draggable="true"
+             ondragstart="onMediaDragStart(event,${i})"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="onMediaDrop(event,${i})"
+             ondragend="onMediaDragEnd()">
+          <div class="media-thumb">
+            ${i === 0 ? '<span class="media-cover-badge font-mono">COVER</span>' : ''}
+            ${m.src ? `<img src="${esc(m.src)}" alt="${esc(m.cap||'')}" />` : `<span class="font-mono" style="font-size:9px;color:var(--muted);">NO IMG</span>`}
+          </div>
+          <input class="media-cap" value="${esc(m.cap||'')}" placeholder="Caption / Tag" oninput="updateMediaCap(${i},this.value)" />
+          <div class="media-acts">
+            <label class="media-btn" style="text-align:center;cursor:pointer;" title="Replace image">Swap<input type="file" accept="image/*" style="display:none;" onchange="replaceMediaFile(${i},this)" /></label>
+            ${i > 0 ? `<button type="button" class="media-btn" onclick="setMediaCover(${i})" title="Move to cover">Cover</button>` : ''}
+            <button type="button" class="media-btn danger" onclick="removeMedia(${i})" title="Delete image">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function onMediaDragStart(e, idx) { _dragMediaIdx = idx; e.dataTransfer.effectAllowed = 'move'; e.currentTarget.classList.add('dragging'); }
+    function onMediaDrop(e, targetIdx) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      const it = getEditingItem();
+      if (!it || _dragMediaIdx === null || _dragMediaIdx === targetIdx) return;
+      const [moved] = it.images.splice(_dragMediaIdx, 1);
+      it.images.splice(targetIdx, 0, moved);
+      _dragMediaIdx = null; renderMediaGrid(); toast('Image order updated');
+    }
+    function onMediaDragEnd() {
+      _dragMediaIdx = null;
+      document.querySelectorAll('.media-tile.dragging, .media-tile.drag-over').forEach(el => el.classList.remove('dragging', 'drag-over'));
+    }
+    function updateMediaCap(i, val) { const it = getEditingItem(); if (it && it.images[i]) { it.images[i].cap = val; } }
+    function setMediaCover(i) {
+      const it = getEditingItem(); if (!it || i <= 0 || !it.images[i]) return;
+      const [mv] = it.images.splice(i, 1); it.images.unshift(mv);
+      renderMediaGrid(); toast('Set as cover');
+    }
+    function removeMedia(i) { const it = getEditingItem(); if (!it) return; it.images.splice(i, 1); renderMediaGrid(); }
+    function addMediaByUrl() {
+      const it = getEditingItem(); const inp = document.getElementById('ed-img-url');
+      if (!it || !inp || !inp.value.trim()) return;
+      it.images.push({ src: inp.value.trim(), cap: `Asset 0${it.images.length+1}` });
+      inp.value = ''; renderMediaGrid(); toast('Image URL added');
+    }
+    function handleMediaUpload(input) {
+      const it = getEditingItem(); const files = Array.from(input.files || []);
+      if (!it || !files.length) return;
+      files.forEach(file => {
+        const r = new FileReader();
+        r.onload = () => { it.images.push({ src: r.result, cap: file.name.replace(/\.[^.]+$/, '') }); renderMediaGrid(); };
+        r.readAsDataURL(file);
+      });
+      input.value = ''; toast(`Added ${files.length} image(s)`);
+    }
+    function replaceMediaFile(i, input) {
+      const it = getEditingItem(); const file = input.files && input.files[0];
+      if (!it || !file || !it.images[i]) return;
+      const r = new FileReader();
+      r.onload = () => { it.images[i].src = r.result; if (!it.images[i].cap) it.images[i].cap = file.name.replace(/\.[^.]+$/, ''); renderMediaGrid(); toast('Image replaced'); };
+      r.readAsDataURL(file); input.value = '';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const cBg = document.getElementById('confirm-discard-bg');
+        if (cBg && cBg.classList.contains('open')) keepEditing();
+        else closeDrawer();
+      }
+    });
+    render();
+  </script>
+
+  <div id="gate">
+    <form id="gate-form">
+      <h2 style="margin:0;text-align:center">Nader Studio Admin</h2>
+      <input id="gate-email" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="gate-pass" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button id="gate-btn" type="submit" disabled>Sign in</button>
+      <div id="gate-msg"></div>
+    </form>
+  </div>
+  <button id="logout" type="button">Sign out</button>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script>
+    (function () {
+      const ADMIN_UID = '8SO6izED4ZgD2AQkpBeGFYammzi2';
+      const msg = document.getElementById('gate-msg');
+      const btn = document.getElementById('gate-btn');
+      if (!window.firebase || !firebase.auth) { msg.textContent = 'Firebase failed to load. Check your connection.'; return; }
+      firebase.initializeApp({
+        apiKey: 'AIzaSyBcLHUKj10kvaInR6Lu2Ofpi7to_-9UJx8',
+        authDomain: 'nader-portfolio-dash.firebaseapp.com',
+        projectId: 'nader-portfolio-dash',
+        appId: '1:686716541023:web:2bfe2d17b3d37a694e23ea'
+      });
+      const auth = firebase.auth();
+      auth.onAuthStateChanged(user => {
+        btn.disabled = false;
+        const ok = !!user && user.uid === ADMIN_UID;
+        document.documentElement.classList.toggle('locked', !ok);
+        if (user && !ok) { msg.textContent = 'This account is not the admin.'; auth.signOut(); }
+      });
+      document.getElementById('gate-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        msg.textContent = '';
+        btn.disabled = true;
+        try {
+          await auth.signInWithEmailAndPassword(
+            document.getElementById('gate-email').value.trim(),
+            document.getElementById('gate-pass').value);
+          document.getElementById('gate-pass').value = '';
+        } catch (err) {
+          msg.textContent = 'Sign in failed: ' + (err.code || err.message);
+        } finally { btn.disabled = false; }
+      });
+      document.getElementById('logout').addEventListener('click', () => auth.signOut());
+    })();
+  </script>
+</body>
+</html>
