@@ -1,1617 +1,199 @@
 <!DOCTYPE html>
-<html class="locked" lang="en">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Nader Studio — Portfolio Admin Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #070709;
-      --surface: #111115;
-      --surface-2: #18181E;
-      --surface-3: #22222A;
-      --ink: #FFFFFF;
-      --muted: rgba(255, 255, 255, 0.62);
-      --subtle: rgba(255, 255, 255, 0.38);
-      --border: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.28);
-      --accent: #FFFFFF;
-      --accent-ink: #09090B;
-      --ok: #4ADE80;
-      --ok-bg: rgba(74, 222, 128, 0.14);
-      --warn: #FBBF24;
-      --warn-bg: rgba(251, 191, 36, 0.14);
-      --danger: #F87171;
-      --danger-bg: rgba(248, 113, 113, 0.14);
-      --radius: 16px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100%;
-      overflow-x: hidden;
-      background: var(--bg); color: var(--ink);
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      font-size: 15px; line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-    .font-display { font-family: 'Syne', 'Cairo', sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-
-    #viewport-shell {
-      min-height: 100vh; width: 100%; max-width: 100%;
-      margin: 0 auto; overflow-x: clip;
-      transition: max-width 0.28s ease, box-shadow 0.28s ease;
-    }
-    body.phone-preview { background: #141418; padding: 18px 10px; }
-    body.phone-preview #viewport-shell {
-      max-width: 412px; min-height: calc(100vh - 36px);
-      background: var(--bg); border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 28px; overflow-x: hidden;
-      box-shadow: 0 30px 90px rgba(0,0,0,0.75);
-    }
-
-    /* Hide ugly native scrollbars while keeping smooth swipe scrolling */
-    .no-scrollbar {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-
-    /* Sticky Top Navigation (Zero-Clip, Always Accessible at Every Width) */
-    .topbar {
-      position: sticky; top: 0; z-index: 60; width: 100%; height: auto;
-      background: rgba(7, 7, 9, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1320px; width: 100%; margin: 0 auto;
-      padding: 12px 24px;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px 16px; flex-wrap: wrap;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 11px;
-      min-width: 0; flex-shrink: 0; order: 1;
-    }
-    .brand-logo {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--surface-2); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; flex-shrink: 0;
-    }
-    .brand-logo img { width: 64%; height: 64%; object-fit: contain; }
-    .brand-text { min-width: 0; }
-    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; line-height: 1.1; white-space: nowrap; }
-    .brand-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-
-    .nav-tabs {
-      display: flex; align-items: center; justify-content: center;
-      flex-wrap: wrap; gap: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 5px; border-radius: 18px;
-      overflow: visible; max-width: 100%; min-width: 0;
-      order: 2;
-    }
-    .nav-tab {
-      appearance: none; border: 0; background: transparent; color: var(--muted);
-      padding: 8px 15px; border-radius: 999px;
-      font-family: 'Syne', 'Cairo', sans-serif;
-      font-size: 12.5px; font-weight: 800; letter-spacing: 0.03em;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .nav-tab:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
-    .nav-tab.active { background: var(--accent); color: var(--accent-ink); }
-    .nav-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-    .top-actions {
-      display: flex; align-items: center; gap: 8px;
-      flex-shrink: 0; order: 3;
-    }
-    .sync-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 8px 13px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      font-size: 11px; color: var(--muted); white-space: nowrap;
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
-    .sync-dot.ok { background: var(--ok); }
-    .sync-dot.dirty { background: var(--warn); }
-
-    .icon-btn {
-      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: 0.2s; font-size: 14px;
-    }
-    .icon-btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
-    .icon-btn:disabled { opacity: 0.32; cursor: not-allowed; }
-    .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-    .btn {
-      appearance: none; border: 1px solid var(--border-strong);
-      background: var(--surface-2); color: var(--ink);
-      padding: 9px 16px; border-radius: 999px;
-      font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center;
-      justify-content: center; gap: 6px; white-space: nowrap;
-    }
-    .btn:hover { background: var(--surface-3); }
-    .btn.solid { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .btn.solid:hover { opacity: 0.9; }
-    .btn.danger { color: var(--danger); border-color: rgba(248,113,113,0.35); background: var(--danger-bg); }
-    .btn.sm { padding: 6px 13px; font-size: 12px; }
-    .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-    /* Sub-tabs Bar (Always Wrapped & Fully Clickable) */
-    .subtabs-wrap {
-      width: 100%; border-bottom: 1px solid var(--border);
-      background: rgba(17, 17, 21, 0.90);
-      position: relative; z-index: 45;
-    }
-    .subtabs-inner {
-      max-width: 1320px; width: 100%; margin: 0 auto;
-      padding: 6px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
-      overflow: visible;
-    }
-    .subtab {
-      appearance: none; border: 0; background: transparent; color: var(--muted);
-      padding: 13px 14px; border-bottom: 2px solid transparent;
-      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
-      letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      transition: 0.2s;
-    }
-    .subtab:hover { color: var(--ink); }
-    .subtab.active { color: var(--ink); border-bottom-color: var(--ink); }
-    .subtab .cnt { opacity: 0.55; margin-left: 4px; font-weight: 500; }
-
-    /* Main Workspace */
-    .main {
-      max-width: 1320px; width: 100%; margin: 0 auto;
-      padding: 26px 24px 72px;
-    }
-    .page-head {
-      display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
-    }
-    .page-head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .kicker {
-      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-      color: var(--muted); margin-bottom: 4px;
-    }
-    .page-title { margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 800; line-height: 1.1; }
-
-    /* Status Banner */
-    .info-banner {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 14px; flex-wrap: wrap;
-      background: var(--surface); border: 1px dashed var(--border-strong);
-      border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px;
-    }
-    .info-banner-text { font-size: 13px; color: var(--muted); line-height: 1.5; min-width: 0; flex: 1; }
-    .info-banner-text strong { color: var(--ink); }
-
-    /* KPIs */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-    .kpi-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; min-width: 0;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .kpi-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
-    .kpi-val { font-size: 32px; font-weight: 800; line-height: 1.1; color: var(--ink); }
-    .kpi-val.empty { color: var(--subtle); }
-    .kpi-delta { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-
-    /* Cards & Grids */
-    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
-    .grid-2-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px; margin-bottom: 18px;
-      min-width: 0; overflow-wrap: anywhere;
-    }
-    .card-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
-    }
-    .card-title { margin: 0; font-size: 17px; font-weight: 800; }
-    .card-sub { font-size: 12px; color: var(--muted); }
-
-    /* Clean Empty State */
-    .empty-state {
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-      padding: 36px 20px;
-      text-align: center;
-      background: rgba(255,255,255,0.015);
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
-    .empty-icon {
-      width: 46px; height: 46px; border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px; color: var(--muted);
-    }
-    .empty-title { font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); }
-    .empty-desc { font-size: 13px; color: var(--muted); max-width: 440px; margin: 0; line-height: 1.55; }
-    .empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
-
-    /* Empty Chart Skeleton */
-    .chart-empty {
-      height: 190px; border-radius: 12px;
-      border: 1px dashed var(--border);
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 46px,
-        rgba(255,255,255,0.04) 47px
-      );
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; padding: 16px; text-align: center;
-    }
-
-    /* Accessible Forms */
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .field.full { grid-column: 1 / -1; }
-    .field label {
-      font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em;
-      text-transform: uppercase; color: var(--muted);
-    }
-    .input, .textarea, .select {
-      width: 100%; max-width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
-      font-family: 'Cairo', sans-serif; font-size: 14.5px; font-weight: 600;
-      transition: border-color 0.2s;
-    }
-    .textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
-    .input:focus, .textarea:focus, .select:focus {
-      outline: none; border-color: var(--border-strong); background: var(--surface-3);
-    }
-
-    /* Toggle Rows */
-    .toggle-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .toggle-row:last-child { border-bottom: 0; }
-    .toggle-info { min-width: 0; flex: 1; }
-    .toggle-title { font-size: 14.5px; font-weight: 700; }
-    .toggle-desc { font-size: 12.5px; color: var(--muted); }
-    .switch {
-      position: relative; width: 46px; height: 26px; flex-shrink: 0;
-      background: var(--surface-3); border: 1px solid var(--border);
-      border-radius: 999px; cursor: pointer; transition: 0.2s;
-    }
-    .switch::after {
-      content: ''; position: absolute; top: 2px; left: 2px;
-      width: 20px; height: 20px; border-radius: 50%;
-      background: var(--muted); transition: 0.2s;
-    }
-    .switch.on { background: #FFFFFF; border-color: #FFFFFF; }
-    .switch.on::after { left: 22px; background: #09090B; }
-
-    /* Toolbar */
-    .toolbar {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
-    }
-    .search-input {
-      flex: 1 1 220px; min-width: 0; max-width: 400px; width: 100%;
-      padding: 11px 16px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-      font-family: 'Cairo', sans-serif; font-size: 14px;
-    }
-    .search-input:focus { outline: none; border-color: var(--border-strong); }
-
-    /* Project Item Cards — FIXED zero-overlap grid! */
-    .item-list { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-    .item-row {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px 18px;
-      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-      gap: 14px; align-items: center; width: 100%; max-width: 100%;
-      overflow: hidden; transition: border-color 0.18s ease, background 0.18s ease;
-    }
-    .item-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
-    .item-row.dragging { opacity: 0.42; border-style: dashed; }
-    .item-row.drag-over { border-color: #fff !important; box-shadow: 0 -2px 0 0 #fff inset; }
-
-    .row-lead {
-      display: flex; align-items: center; gap: 8px;
-      flex-shrink: 0;
-    }
-    .drag-handle {
-      cursor: grab; user-select: none; color: var(--muted); font-size: 16px;
-      width: 24px; height: 32px; border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
-      letter-spacing: -1px; flex-shrink: 0; transition: 0.15s;
-    }
-    .drag-handle:hover { color: var(--ink); background: rgba(255,255,255,0.08); }
-    .drag-handle:active { cursor: grabbing; }
-
-    .item-badge {
-      width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
-      background: var(--surface-2); border: 1px solid var(--border-strong);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px; font-weight: 800; letter-spacing: 0.04em;
-      overflow: hidden;
-    }
-    .item-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .item-body {
-      min-width: 0; overflow-wrap: anywhere; word-break: break-word;
-    }
-    .item-title { font-size: 16px; font-weight: 800; line-height: 1.25; }
-    .item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .pill {
-      font-size: 10.5px; padding: 3px 9px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-      white-space: nowrap;
-    }
-    .pill.live { color: var(--ok); background: var(--ok-bg); border-color: rgba(74,222,128,0.28); }
-    .pill.draft { color: var(--warn); background: var(--warn-bg); border-color: rgba(251,191,36,0.28); }
-    .pill.wait { color: var(--warn); background: var(--warn-bg); border-color: rgba(251,191,36,0.28); }
-
-    .item-actions {
-      display: flex; align-items: center; gap: 6px;
-      flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0;
-    }
-
-    /* Drawer Editor */
-    .drawer-bg {
-      position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.74); backdrop-filter: blur(8px);
-      display: none; justify-content: flex-end;
-    }
-    .drawer-bg.open { display: flex; }
-    .drawer {
-      width: min(520px, 100vw); max-width: 100%; height: 100%;
-      background: var(--surface); border-left: 1px solid var(--border-strong);
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .drawer-head {
-      padding: 18px 20px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .drawer-head > div { min-width: 0; }
-    .drawer-head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .drawer-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 20px; }
-    .drawer-foot {
-      padding: 14px 20px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
-    }
-
-    /* Media Manager */
-    .media-mgr {
-      margin-top: 8px; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; background: rgba(255,255,255,0.02);
-    }
-    .media-mgr-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
-    .media-tile {
-      position: relative; border: 1px solid var(--border); border-radius: 10px;
-      overflow: hidden; background: rgba(255,255,255,0.03);
-      display: flex; flex-direction: column; cursor: grab; min-width: 0;
-    }
-    .media-tile.dragging { opacity: 0.4; border-style: dashed; }
-    .media-tile.drag-over { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
-    .media-thumb {
-      width: 100%; height: 80px; background: #101014;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; position: relative;
-    }
-    .media-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .media-cover-badge {
-      position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 999px;
-      background: #fff; color: #09090b; font-size: 8px; font-weight: 800; letter-spacing: 0.08em;
-    }
-    .media-cap {
-      width: 100%; border: 0; border-top: 1px solid var(--border);
-      background: transparent; color: var(--ink); font-size: 11px; padding: 6px; outline: none;
-    }
-    .media-acts { display: flex; justify-content: space-between; align-items: center; padding: 4px; border-top: 1px solid var(--border); gap: 4px; }
-    .media-btn {
-      flex: 1; font-size: 9.5px; padding: 4px; border-radius: 6px; border: 1px solid var(--border);
-      background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap;
-    }
-    .media-btn:hover { background: rgba(255,255,255,0.12); }
-    .media-btn.danger:hover { background: rgba(239,68,68,0.22); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
-
-    .sync-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
-      background: #FFFFFF; color: #09090B; padding: 11px 20px; border-radius: 999px;
-      font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none;
-      transition: 0.25s; z-index: 120; box-shadow: 0 14px 40px rgba(0,0,0,0.6);
-      max-width: calc(100vw - 28px); text-align: center;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* ========== TABLET & MOBILE RESPONSIVE RULES ========== */
-    @media (max-width: 960px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-2, .grid-2-eq, .form-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 1120px) {
-      .topbar-inner {
-        flex-wrap: wrap;
-        padding: 10px 16px;
-        gap: 10px;
-      }
-      .brand { order: 1; flex: 1 1 auto; }
-      .top-actions { order: 2; flex-shrink: 0; }
-      .nav-tabs {
-        order: 3; width: 100%;
-        justify-content: center;
-        border-radius: 14px;
-        padding: 5px;
-      }
-      .subtabs-inner { padding: 6px 14px; }
-      .subtab { padding: 9px 11px; font-size: 11px; }
-      .main { padding: 18px 16px 64px; }
-      .card { padding: 16px; }
-      .kpi-card { padding: 16px; }
-      .kpi-val { font-size: 26px; }
-    }
-
-    @media (max-width: 640px) {
-      .sync-label { display: none; }
-      .sync-pill { padding: 9px; }
-      .nav-tab { padding: 7px 11px; font-size: 11px; }
-      .btn.publish-btn { padding: 8px 13px; font-size: 12px; }
-      .search-input { max-width: 100%; flex: 1 1 100%; }
-      .item-row {
-        grid-template-columns: auto minmax(0, 1fr);
-        padding: 14px; gap: 12px;
-        align-items: start;
-      }
-      .row-lead { gap: 4px; padding-top: 2px; }
-      .drag-handle { width: 18px; font-size: 14px; }
-      .item-badge { width: 42px; height: 42px; border-radius: 11px; font-size: 13px; }
-      .item-title { font-size: 15px; }
-      .item-actions {
-        grid-column: 1 / -1;
-        width: 100%;
-        justify-content: flex-start;
-        padding-top: 10px;
-        border-top: 1px solid rgba(255,255,255,0.08);
-      }
-      .item-actions .btn.sm { flex: 1; }
-      .drawer-head, .drawer-body, .drawer-foot { padding-left: 16px; padding-right: 16px; }
-      .empty-state { padding: 28px 14px; }
-    }
-
-    /* Phone Preview Toggle mirrors mobile layout cleanly */
-    body.phone-preview .topbar-inner { flex-wrap: wrap; padding: 10px 14px; gap: 10px; }
-    body.phone-preview .brand { order: 1; flex: 1; }
-    body.phone-preview .top-actions { order: 2; }
-    body.phone-preview .sync-label { display: none; }
-    body.phone-preview .sync-pill { padding: 9px; }
-    body.phone-preview .nav-tabs { order: 3; width: 100%; justify-content: center; flex-wrap: wrap; border-radius: 14px; }
-    body.phone-preview .nav-tab { padding: 7px 11px; font-size: 11px; }
-    body.phone-preview .subtabs-inner { padding: 0 12px; }
-    body.phone-preview .main { padding: 18px 14px 64px; }
-    body.phone-preview .card { padding: 16px; }
-    body.phone-preview .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    body.phone-preview .kpi-val { font-size: 24px; }
-    body.phone-preview .grid-2,
-    body.phone-preview .grid-2-eq,
-    body.phone-preview .form-grid { grid-template-columns: 1fr; }
-    body.phone-preview .search-input { max-width: 100%; flex: 1 1 100%; }
-    body.phone-preview .item-row {
-      grid-template-columns: auto minmax(0, 1fr);
-      padding: 14px; gap: 12px; align-items: start;
-    }
-    body.phone-preview .row-lead { gap: 4px; padding-top: 2px; }
-    body.phone-preview .drag-handle { width: 18px; font-size: 14px; }
-    body.phone-preview .item-badge { width: 42px; height: 42px; border-radius: 11px; font-size: 13px; }
-    body.phone-preview .item-actions {
-      grid-column: 1 / -1; width: 100%; justify-content: flex-start;
-      padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
-    }
-    body.phone-preview .item-actions .btn.sm { flex: 1; }
-  
-    .confirm-bg {
-      position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,0.62);
-      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px;
-    }
-    .confirm-bg.open { display: flex; }
-    .confirm-card {
-      width: 100%; max-width: 390px; border-radius: 16px; padding: 22px;
-      background: var(--surface, #111114); color: var(--text, #fff);
-      border: 1px solid var(--border, rgba(255,255,255,0.14));
-      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
-    }
-    .confirm-card h3 { margin: 6px 0 8px; font-size: 18px; }
-    .confirm-card p { margin: 0 0 18px; font-size: 12.5px; color: var(--muted, rgba(255,255,255,0.68)); line-height: 1.6; }
-    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-  </style>
-  <meta name="robots" content="noindex, nofollow">
-  <style>
-    html.locked body > *:not(#gate){display:none !important}
-    html:not(.locked) #gate{display:none}
-    html.locked #logout{display:none}
-    #gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0b0b0d;color:#fff;font-family:Cairo,sans-serif;padding:20px}
-    #gate form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}
-    #gate input,#gate button{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #333;background:#151518;color:#fff}
-    #gate button{background:#fff;color:#000;font-weight:700;cursor:pointer}
-    #gate button:disabled{opacity:.5}
-    #gate-msg{min-height:1.4em;color:#ff7b7b;font-size:14px;text-align:center}
-    #logout{position:fixed;left:12px;bottom:12px;z-index:9999;padding:8px 14px;border-radius:999px;border:1px solid #555;background:#151518;color:#fff;cursor:pointer}
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nader Studio — Admin</title>
+<link rel="icon" href="assets/branding/asset-9-8.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080a;--card:#111114;--field:#18181d;--line:#26262c;--text:#f5f5f7;--muted:#9a9aa5;--danger:#ff6b6b;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:600 14px/1.6 Cairo,system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{cursor:pointer;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:7px 16px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.solid{background:#fff;color:#000;border-color:#fff}.danger{color:var(--danger)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input,textarea,select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:9px 13px}
+label{display:block;font-size:12px;color:var(--muted)}label>input,label>textarea,label>select{margin-top:4px;color:var(--text)}
+#splash,#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#splash img{width:64px;opacity:.6}
+#gate form{width:100%;max-width:340px;display:grid;gap:12px;text-align:center}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:auto;padding:14px 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 17px Syne,sans-serif}.brand img{width:34px}
+nav,.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+nav button,.tabs button{background:none;border-color:transparent;color:var(--muted);white-space:nowrap}
+nav button.on{background:#fff;color:#000}
+.tabs{border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border-radius:0;border-width:0 0 2px}.tabs button.on{color:var(--text);border-bottom-color:#fff}
+main.wrap{padding-top:24px;padding-bottom:80px}
+h1{font:800 28px Syne,sans-serif}h2{font-size:15px;margin-bottom:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kpi{border-radius:18px;background:var(--card);flex-direction:column;align-items:flex-start;padding:18px;color:var(--muted)}.kpi b{font:800 36px Syne,sans-serif;color:var(--text)}
+.search{margin-bottom:14px;max-width:340px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.row.over{border-color:#fff}.row.off .info,.row.off .thumb{opacity:.45}
+.thumb{width:54px;height:54px;border-radius:12px;object-fit:contain;background:#73737c;flex:none}
+.info{flex:1;min-width:0}.info b{display:block;font-size:15px}.info span{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag,.info .tag{font-size:11px;color:var(--ok)}.off .tag,.off .info .tag{color:#fbbf24}
+.acts{display:flex;gap:6px}.move{display:none}
+.empty{text-align:center;color:var(--muted);padding:48px 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(520px,100%);background:var(--card);color:var(--text);border:0;border-left:1px solid var(--line)}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000a}
+.dh,.df{display:flex;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.dh h2{flex:1;margin:0}
+.df{border:0;border-top:1px solid var(--line)}.df .sp{flex:1}
+.db{flex:1;overflow:auto;padding:18px}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--field);border-radius:12px;padding:8px}.tile img{width:100%;height:96px;object-fit:contain}.tile input{font-size:12px;padding:5px 8px;margin:6px 0}
+.tile .acts{justify-content:space-between}.tile button,.tile .btn{min-height:30px;padding:2px 9px;font-size:12px}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50%;background:#fff;color:#000;border-radius:999px;padding:8px 18px;z-index:9;white-space:nowrap}
+@media(max-width:700px){nav{width:100%;justify-content:space-between;gap:0}nav button{padding:6px 9px;font-size:12px}.kpis,.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-end}.move{display:inline-flex}h1{font-size:23px}}
+</style>
 </head>
 <body>
-  <div id="viewport-shell">
-    <header class="topbar" role="banner">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAmMAAAG+CAMAAADoXvMjAAAAWlBMVEVMaXH///////////////////////////////////////////////////////////////////////////////////////////////////////////////////9WBvm3AAAAHXRSTlMAYNDg8ICgQMAQIDBwkFCw7+TE3Oj31Nb7fNhX8433zzEAAAAJcEhZcwAACxIAAAsSAdLdfvwAABUsSURBVHic7Z3pmqu4DkUhgQAhQ/edp3r/17xfJakKEAyS8bBt9vrffVR4xZZlYQqnNDN0bv+JJfq5f99IXxRFp/ovpDz+5O71TwDi5q8O+Xf1TV237fFrgbatS3/Pu2vq0/K/b+RvVv+VkkPbXusy5I/N+KRudXtw+Jcd2+vFt2t9eWrlEbUX95515cnOrhi0pzqiaf3VpV4D2svZU8jny71Sh3O8utSsKxWGo3C8e/iprT+qi9ef4uHi/rfTX61DProKp7m7fU4hCexZV+unAy0np5PZ2V6wB5WLcMp0lsh5jqebi8EQEMKwb1pnvxsn69NWy5I37EEVRLMm3LM6uViinP0kqnpDOI2n5DUC1cnzotmdQv5R1WVrvGeX8R5tf8NdwnnYHM4S1Dn60D/HdtMK5dSwb+5Wz/YWJrkIirfJLMLDquzX/652H85RX78LO/WHo/VSyiyj/C21bbR+fhDa5Tv41B+OY2k5NAuDFulPOdkE629odeHkuE6+cW1ZLMVssqDu6jGcgyKceA8tEBbJg5km4h+iGdVver/1FXk42SvmNC/ro875d1WsHnL9MVLJMs32pzipYxZFFzlzVSRBXYBTZ5lkF/+BYLC9jvmNz/xGhPivaIJMuBLJ9rBQ/nDYXi6LmYy9EK76oQa2XY3kFigSEK5bF0yA89xK9DeEy4CuK5HETWAjsHGH6T2JliDI+0OkYr8sl4ZiJ7AxsK2WP54Xxk9y9VQp7LhWi0epO9lSjjnYny5DTGPrq2XoqeOwEMvOkrEf7E+XUTKL5RQo/OpkXhtAZv4IrKWpBnD24EtTcYwEyBhPZv1iGrRnMk9w3qRZqMRGybFNBQyAUk88KotS2RkofuPEEWkbZ0g/smjdt6bSN2MgnYgYV/tIlYLjbDB7KvDPoj5aQnrptDLEGK1SMPuT3fc09mXR8gcQ8pv5aTjeVDs3ke1+GlNLhpW/zhb7YxajZqTnNKbdXoI1qMyEfo5ZjPrcWu60/DpFI1n0rp4xM/NG3JPBj516gpemeEEhGdgj+1zoI/8IpltdpFJPXOSSgfUPfCTZsfPF6VZ3N82v64glQwt8UobtomfYkzrsDnt6jKw3cmI6NumEi58ujhdLLpVDhCUMnICfjJsdACor49WbS+UImWRAAT8YR41Qixqt3jvuuJhFdHaJFvRojYfonhw9xt02jpmQdC2ixTzsPo1aff1lOLMyHZsiafXBivjr62sQG0bT/HBm5VnlB8f1CgZYxEPHUCaNwdMCefUBivUKBlyC8Q4N5QiixwsJitV34uCe2m9kMB0hg5IdK7BzrL3di+sYTJlg0PYJEA0ga28twjqGs4UbrAUA0SCykpLBvfCMF9jbMZYuDCx3+MPtlF5xdQChvHg35+76pbdFFqtkqI4BxfVeCeiYiaWLG/Ae2ysuoK55OiZgqYAB6hhS1zwdE7B0zRFQ3vPkGRbSVoSOSVjaW6LF+jQf6fiBjolY6MBAK5A9goI6e6ZjIhYOx9G67vCComMyzGk/WvHiERTUST0dE2JM+9GeWwH3LjYdE2Ls7kc7HyngXl6nY1KMDRhgHWQFXAsNHZNirF+AbSzxanZ0TIxpIgNL+vGuxqFjYhK5QRfvLiE6JscwkYGtTHirNx2TY5rIsDJsvOMtOqbAUCPDWprwqil0TIGhRoaVYuPdhknHNBhOLaFixDvdomMaDKeWUCfQeK+x0DEN89/NwLpUC6/biI6pmO8jg0qy8S7Ap2MqDB9URqpeIF+JRsckzGf9SIslHUud+Rd6kRbLogcIYgQd02F41xJoscQbSDqmZL7WD/SOBh1LnvnFEuhcnI4lj2GxxKl70rH0mV8scZ4eHUsfw1VRMIVPOpY+hjIsTImMjmXAvGMwN0zQsQwwtFyjdCrSsQyYfln2BcwXF+hY+piuVQQpX9CxHDA4BjKR0bEcML3MizGR0bEcMN0ThTGR0bEcMFTIQCYyOpYDhq5+kImMjmWB8eJOhLfO6FgWGK8iQyj207EsMH9BCeDUko5lgaHSX0A0XdOxLFj4JET8p0jHsqAyOxa/fkHH8mDBsehpPx3Lg6UvWsa+mYmO5cHih+wj3+JDx/KgXHIs8mpJx/Jg6aOpsVdLOpYHy47FbbumY3lg/HjSa7WMWYmlY3mw9F3eb/qIKRkdy4M1x2LesULH8mDVsYgpGR3Lg3XH4l38S8fywPT624Au1gUYdCwT1h2LlvfTsUwQOBbrgdKxTJA4FmlzSccyQeRYHMnoWCbIHIvSsEjHMkHoWATJKjqWCVLHwkvW0rFMEDsWXDI6lgtyx0JLVtOxTFA4FvjosqRjmaBxLGwJo6djmaByLKRkFeBA0jErdI4FPLs80bFcUDpW9KG6r0s6lgtax4ouUD9ZR8dyQe1YoO3lCXEg6ZgVFo4VtwBJWUPHssHGseLsPSk7Qg4kHbPCyjH/62VJx/LB0rGi8drlf8QcSDpmha1jRefzVp+GjmWEtWM+p7IWdCDpmBUbHCs6T1lZdaZjObHFsaLovRRkfy5Fo2N5sM2xoijdL5i/dwnRsTzY6ljR1Y4rsoffD+zQsTzY7JjrtOwnGaNj2eDAsaI4u2vDrgY3bdOxPHDiWFGcr25WzKFidCwTHDn2nZc5yP5HitGxTHDm2Pcec2sl4zD+niYdywOXjhVFv2nJPE0+2UrH8sCtY9/NZbbnmNVt+r+iY3ng3LGi6Eobze6f352mY3ngwbFvzW4n3Q6gnftwEx3LAz+OfdNf7tLkbNYwOpYL/hx7eFaeVtuyq6vpA4d0LA/8OvYcj7JuTaYdrh+ZPh3LjQCOPemapq7r9kH1dWzb9nppPvP8IXRMzuBDC2ihhXPMAjomh47RMd/QMTvomBw6Rsd8Q8fsoGNy6Bgd8w0ds4OOyaFjdMw3dMwOOiaHjtEx39AxO+iYHDpGx3xDx+ygY3LoGB3zDR2zg47JoWN0zDd0zA46JoeO0THf0DE76JgcOkbHfEPH7KBjcugYHfMNHbODjsmhY3TMN3TMDjomh47RMd/QMTvomBw6Rsd8Q8fenJvH3SpPbsuXqtAxOXSsKPqmvs7dEFXdL6brx+iYgn071jX1ffmiu2N9nv0v6Zic/Tp2Ftyj+ODO+2C3sVPHblfNvcPt51xGx+Ts0DGb+9Ov0w0AHZOzN8c6y4/aHCfZPx2Tsy/HrD808vX1daFjluzIsa3fGDwN/2d0TM5uHGs2TGEvht/lomNyduKYm8/XDx4WHZOzB8e6ixPDRsslHZOTv2Nd7eZTzw+udExP9o65WSV/+fm8DR2Tk7ljN7eGfX1VZzqmJWvH+q0fEZ+hpWNaMnasu3qJqqRjSvJ17OYw1R9y7OiYjlwdO28vuZqo6ZiOTB0rPU1i31R0TEeWjnX+JrGvV0ZGx+Tk6FjjcRL75kDHVGTomJ/t5JCejmnIzrFO1qS/iSsd05CbY77XyQcHOqYhM8cuYSLr6JiCvBw7BYrsRscU5ORYiFTsSU3HFGTk2DmYYl93OqYgH8f6ENn+i5aOKcjGsZCKfVV0TEEujgWpWQxCo2NyMnGsDB0aHZOTh2OhFaNjGrJwLLhidExDDo4FTfdfodExORk4FkExOqYhfcdiKEbHNCTvWOf6DUpZaHRMTuqOhTujHIdGx+Sk7lioTotpaHRMTuKO+e+rNoRGx+Sk7Vj4wthPaHRMTtKORdlSPkOjY3JSdixSvv9Fx3Sk7JjfN3WXQ6NjchJ2LND7IfOh0TE56ToWLxmjYzrSdSxeMkbHdCTrWB03NDomJ1XHIj9IOqYgVceirpR0TEWijsVdKemYijQd66OHRsfkpOmYhzvRlaHRMTlJOhbtKPwdGh2Tk6JjXczq6ys0OiYnRcdiJ/x0TEeCjp0RQqNjchJ0LFJ79Tg0OiYnPccQpjE6piE9xyJ2jb2hYwqScwzjCdIxBck5Fr38+oCOKUjNMYhsjI6pSM0xhE0lHdORmGMg0xgd05CYY7HeC59CxxSk5RjASeUTOqYgLcfiN1y8oGMK0nIsyl1jc9AxBUk5hvP06JiCpBwDKVzQMR0pOQaT8dMxFSk5BpPx0zEVKTkG0XHxhI4pSMixDiCkH+iYgoQcA1oq6ZiGhBwDWirpmIZ0HENaKumYhnQcQ1oq6ZiGdBzDKcDSMR3pOIZTgKVjOpJxLPpVPSPomIJkHIt5i/UndExBMo5hvI/0Ax1TkIxjAPEMoGMKUnEMKx2jYxpScQwrHaNjGlJxDKo6RsdUpOIYTCf/EzqmIBXHAMIZQscUJOIY2nOjYwoScQws5adjGhJxDOUOgh/omIJEHMOq8tMxFYk4BratpGMaEnEMIJoRdExBGo6BnSTRMRVpOAb32OiYgjQcg+rl/6JjOtJwDOALSWPomAI6ZgUdU5CGY2jlMTqmgY5ZQccU0DEr6JiCNBw7AEQzgo4pSMMxgGDG0DEFdMwKOqaAjllBxxTQMSvomAI6ZgUdU0DHrKBjCuiYFXRMAR2zgo4poGNW0DEFdMwKOqaAjllBxxTQMSvomAI6ZgUdU0DHrKBjCuiYFXRMAR2zgo4poGNW0DEFdMwKOqaAjllBxxQgO1b/AhDMGDqmANkxYOiYAjpmBR1TQMesoGMK6JgVdEwBHbOCjimgY1bQMQV0zAo6poCOWUHHFNAxK+iYAjpmBR1TQMesoGMK6JgVdEwBHbOCjimgY1bQMQV0zAo6poCOWUHHFNAxK+iYAjpmBR1TQMesoGMK6JgVdEwBHbOCjimgY1bQMQV0zAo6poCOWUHHFNAxK+iYAjpmBR1TQMesoGMK6JgVdEwBHbOCjimgY1bQMQV0zAo6poCOWUHHFNAxK+iYAjpmBR1TQMesoGMK6JgVdEwBHbMCbyBPdCwz8AaypmOZQccU0DEr6JgCOmYFHVNAx6zAG8gbHcsMvIFs6FhmIDvWAUQzgo5ZgedYgTuQdMwKOqZg4FiFFhswcI4d0nCsBQgnFeAcG4xjcQCIZwgdswLOsWuBO5ADx+4A4aQCnGOXAncgB47hfVEZFzjHmgJ3IOmYFXCOnQeOXQDiGTJwDG47Dgzaw6oGiiHvR+iYHLSHNdxWFj1AQEOGweFEBQ+aY8NtJdxADh1jEVYMmmO3kWNgBbKhYyyQiUFz7DxyDKx4MXTsChBPIoA5Nkr54SoEQ8dKgHgSAcyx+9ixG0BIA4aOoe1HgAFz7DJ27AwQ0oDRphcmKnjAHOvHjhVHgJjejBxj0i8Fy7FJOoaW9I8cY9IvBcux09QxrNOkkWNguSIwWI6VU8ewMuuRY2C5IjBYjnVTx7DK6SPHwHJFYKAcaz8Uw0rIxvExIRMC5djl0zGohGzsGBMyIVCOnT8dg8p6xo7Bvf6JCpJjh0/FsLKeyVrOnn4ZSI7NLJVYWc/EMbQ2XVSQHPvcVYJVLyaOsXohA8ix+5xiUIvldN+L9v4nKECO3eYdA1osp45xsRSB49jHWSXeYjl1jIulCBzHrgbHgBbLjxoxey8k4Dg2UxxDW5E+HGMzrAQYxwwZP9SK9OFYx7eTBMA41swLViDVOj/PU08AUcGD4thsjf8FzMHgp2Ps6heA4thH59gQlKx/pi+EWf86II4dlxSDyfpnHGPWvw6IY4vTGExqPeMYOxXXwXBseRqDeZd3zjFOZKtgOLY8jcGUL+YcY/liFQjH1qYxlBrBnGO8UXEVCMcWamNQE9msY5zI1kBwbHboECey+UA5ka2A4Nj0AoLZiQxhtph3jBPZCgCOfbwcDjtbGCZcbi2Xie9YNdtiDTlbmBZ11sgWie/Y7JsiMwAU+02O8U3LRaI7Jkn4n8TvnjfGylPLJaI7Jkn4n8TPHI2Osel6idgjV5uGbYbo9QvznMv6xQKRHVtqG/sgetpvdqxj2m8msmPylbIAKBIs5I78to2ZuA9Huqf8IXJuvbQ/4U1RRqI6Jt9Tvohc7V+Kl6uliUNMx4TV1yFxK1GLvwmulgbamI9mvd3ik6jvKC3Pu1wt57lHdExTtvgl6pK0srbzipVZ6niOmV/aXSTm22YrjkH0huBRRnPsoE/GnkQ8t1zbo/Dcco4mlmOVrjI2JF65f3UfzJRshmjbIZt8/0UXLe9Zr7XwcPyDQyzH1l5EWiRa3rPuGKtkH1wjOWa1pXwTK+8X1Ix75v0TbnEck3VXLxDp4FJyLsFS7IQuyjPZrFiszaXo7Ivd/SPaKL87B4pF2lzKzld5E/GQSwzHVC1jWJIJz/B58d2ALoJj1rVXgJGU9olQsl8epzmBHXOyUMYaSXEvEiX74RbeMYeKRRhJeb8bJXvyvC0nqGNOFQs/koqeSkr2oAzu2MbSa/SR1PTtUrJ3F2pAxzYdICGMpKo3nCWM30kl2Ndkqw3H4CAjafzcziwsxv7eXRjogO1g38wDM5LKtb7Z+9nl78IVph3l7qos9kHAU2jtTNzvuwvjnVoEeY3eebY/4Bysn0z9O+l23U/2/spagAZhP6nYeyQDZf7rVyN/suPO2OG84n2tab2tkz+EScp0Kf+L216TstEm3PcsoL1wwIYgmY/hY9QrhFvKoahG3yP1u1j62k9OCLBe2iyVD3a5Xk7SI59zgM9kf4z3Rcn+T2n2t7+cLl7+spk2zCT2pPN8T4HxY9SC0PY2lX0eTHv6mVUeDo8W8TqVbTvP39dUNvOs/ExkV+/byQ88zhfVhmnsm25H13nO9qF6KBUGXSbf9L6qntsTy/NeCrLztSrnb8Ue/FZdlyi9rEpO3kLYx4JpSircrpbH0InYiK72kJY5mpXL/Cuy5rzVYXkprmGFF8uc1ZG9/ACQWBp8V8lCa1cNd4zjoXTZI561ZcfF+d7NbTineHnYhK52l/w4fg2h85MyArDWwbVdsmO9cX/vmNLRSaHljY9LlDnuMSvBErYtJztBLJJj+pODdcnxLPbi7CI0KE6ieqh9c/y9DF9wFdFtnsz8nbiWUS/pdoy4HtpbDQisYE/Olw2a+W2v3BQaEq3mMWk3PcfTDVqwJ+eLZf4jm/+3hZb+bKbd6Sm21sdTiZXkL9HdTurdnOrXuSW0a8LT2eFi8TvsLuuDcWzrFOavCedSM5j3kHWY7nZNcat5uFjPMr15bWnvddmkp9ebpry261P1hodnT1/W//mfaw18UTmYZvpbXdf39pv6Qdk06SyNazTN44+bm7GP7TXqHP3ff7ftP//44++joP71x9/+engMhgv+cvjH8Xj8848xf/71L4L/+enbhUY8xxdF8X8jy6tyu1pyHQAAAABJRU5ErkJggg==" alt="Nader Rizq Logo" /></div>
-          <div class="brand-text">
-            <div class="brand-title font-display">NADER STUDIO</div>
-            <div class="brand-sub font-mono">Portfolio Admin</div>
-          </div>
-        </div>
+<div id="splash"><img src="assets/branding/asset-9-8.png" alt="Loading"></div>
+<div id="gate" hidden><form id="login">
+  <h1>Nader Studio</h1>
+  <input id="em" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="solid">Sign in</button><div id="err" class="danger" role="alert"></div>
+</form></div>
+<div id="app" hidden>
+  <header><div class="wrap top"><div class="brand"><img src="assets/branding/asset-9-8.png" alt="">NADER STUDIO</div><nav id="nav"></nav></div></header>
+  <main class="wrap" id="view"></main>
+</div>
+<dialog id="ed"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const UID='8SO6izED4ZgD2AQkpBeGFYammzi2';
+const CATS={design:{branding:'Branding',logos:'Logos',posters:'Posters',social:'Social',uiux:'UI / UX'},software:{fullstack:'Full-Stack',frontend:'Front-End',backend:'Back-End',mobile:'Mobile',uiux:'UI / UX'}};
+const PAGES={overview:'Overview',design:'Design',software:'Software',inbox:'Inbox',settings:'Settings'};
+const FIELDS={'Profile':{siteTitle:'Main title',siteSubtitle:'Main subtitle',designTitle:'Design title',designSubtitle:'Design subtitle',designBio:'Design bio',engTitle:'Software title',engSubtitle:'Software subtitle',engBio:'Software bio'},'Contact':{email:'Email',phone:'Phone',github:'GitHub',linkedin:'LinkedIn',behance:'Behance',instagram:'Instagram'}};
+let settings={siteTitle:'NADER NIZAR',siteSubtitle:'Software Engineer & Art Director',designTitle:'SHAPING VISUAL IDENTITIES',designSubtitle:'Graphic Designer • 8 Years Craft',engTitle:'BUILDING SCALABLE SYSTEMS',engSubtitle:'Software Engineer • JUST CS ’26',email:'1nader1nizar1@gmail.com',phone:'+962777765515',github:'https://github.com/1nader1',linkedin:'https://linkedin.com/in/nader-rizq'};
+let data={design:[],software:[]},inbox=[],search='',db,draft,before,busy=0,dragId;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clean=o=>JSON.parse(JSON.stringify(o));
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;(ed.open?ed:document.body).append(t);clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500)}
+function route(){const[p,c]=location.hash.slice(1).split('/');const page=PAGES[p]?p:'overview';return{page,cat:CATS[page]?.[c]?c:'all'}}
+const list=(scope,cat)=>data[scope].filter(x=>x.cat===cat).sort((a,b)=>a.order-b.order);
+const ref=(scope,x)=>db.collection(scope).doc(x.cat+'__'+String(x.id).replace(/\//g,'-'));
+async function run(job,done){try{await job();toast(done);return true}catch(e){alert('Not saved: '+(e.code||e.message));return false}finally{render()}}
+async function commit(scope,items,remove){const b=db.batch();items.forEach(x=>b.set(ref(scope,x),clean(x)));if(remove)b.delete(ref(scope,remove));await b.commit();const ids=new Set([...items,...(remove?[remove]:[])].map(x=>x.cat+x.id));data[scope]=data[scope].filter(x=>!ids.has(x.cat+x.id)).concat(items)}
+const reorder=(arr)=>arr.map((x,i)=>({...x,order:i}));
 
-        <nav class="nav-tabs" aria-label="Primary Dashboard Navigation">
-          <button type="button" class="nav-tab active" data-page="overview" onclick="setPage('overview')">Overview</button>
-          <button type="button" class="nav-tab" data-page="design" onclick="setPage('design')">Design</button>
-          <button type="button" class="nav-tab" data-page="software" onclick="setPage('software')">Software</button>
-          <button type="button" class="nav-tab" data-page="inbox" onclick="setPage('inbox')">Inbox <span id="nav-inbox-cnt" style="opacity:0.65;font-size:10px;"></span></button>
-          <button type="button" class="nav-tab" data-page="settings" onclick="setPage('settings')">Settings</button>
-        </nav>
+function render(){
+  const{page,cat}=route();
+  const unread=inbox.filter(m=>m.unread).length;
+  $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="${k===page?'on':''}" data-go="${k}">${v}${k==='inbox'&&unread?` (${unread})`:''}</button>`).join('');
+  let h=`<div class="head"><h1>${PAGES[page]}</h1>${CATS[page]?'<button class="solid" data-act="add">+ Add project</button>':''}</div>`;
+  if(page==='overview')h+=`<div class="kpis">${[['design','Design works',data.design.length],['software','Software projects',data.software.length],['inbox','Unread messages',unread]].map(([go,l,n])=>`<button class="kpi" data-go="${go}">${l}<b>${n}</b></button>`).join('')}</div>`;
+  else if(CATS[page]){
+    h+=`<div class="tabs">${[['all','All'],...Object.entries(CATS[page])].map(([k,v])=>`<button class="${k===cat?'on':''}" data-go="${page}/${k}">${v} (${k==='all'?data[page].length:list(page,k).length})</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Search..." aria-label="Search projects" value="${esc(search)}"><div id="rows">${rows()}</div>`;
+  }else if(page==='inbox')h+=inbox.length?inbox.map(m=>`<div class="card"><b>${esc(m.from)}</b> <span class="tag">${m.unread?'● New':''}</span><p>${esc(m.topic)}</p><p>${esc(m.message)}</p><p><a style="color:var(--muted)" href="mailto:${esc(m.email)}">${esc(m.email)}</a></p><div class="acts" style="margin-top:10px"><button data-act="read" data-id="${m.key}">${m.unread?'Mark read':'Mark unread'}</button><button class="danger" data-act="delmsg" data-id="${m.key}">Delete</button></div></div>`).join(''):'<div class="card empty">No messages yet. The website form gets connected in the next step.</div>';
+  else h+=`<form id="set">${Object.entries(FIELDS).map(([t,f])=>`<div class="card"><h2>${t}</h2><div class="grid">${Object.entries(f).map(([k,l])=>k.endsWith('Bio')?`<label class="full">${l}<textarea name="${k}" rows="3" dir="auto">${esc(settings[k])}</textarea></label>`:`<label>${l}<input name="${k}" dir="auto" value="${esc(settings[k])}"></label>`).join('')}</div></div>`).join('')}<button class="solid">Save settings</button></form><div class="head" style="margin-top:24px"><button data-act="export">Download backup</button><button class="danger" data-act="out">Sign out</button></div>`;
+  $('#view').innerHTML=h;
+}
+function rows(){
+  const{page,cat}=route(),q=search.trim().toLowerCase();
+  const cats=cat==='all'?Object.keys(CATS[page]):[cat];
+  return cats.flatMap(c=>{const all=list(page,c);return all.map((x,i)=>({x,i,n:all.length}))}).filter(({x})=>!q||[x.title,x.sub,...(x.tags||[])].join(' ').toLowerCase().includes(q)).map(({x,i,n})=>`<div class="row ${x.status==='live'?'':'off'}" draggable="${!q}" data-key="${esc(x.cat+'|'+x.id)}">${x.images?.[0]?`<img class="thumb" src="${esc(x.images[0].src)}" alt="" loading="lazy">`:'<div class="thumb"></div>'}<div class="info"><b dir="auto">${esc(x.title)}</b><span dir="auto">${esc(x.sub)}</span><span class="tag">● ${x.status==='live'?'Live':'Draft'}${cat==='all'?' · '+CATS[page][x.cat]:''}</span></div><div class="acts"><button class="move" data-act="up" aria-label="Move up" ${i&&!q?'':'disabled'}>↑</button><button class="move" data-act="down" aria-label="Move down" ${i<n-1&&!q?'':'disabled'}>↓</button><button data-act="toggle">${x.status==='live'?'Hide':'Publish'}</button><button class="solid" data-act="edit">Edit</button></div></div>`).join('')||'<div class="empty">No projects here.</div>';
+}
+const find=key=>{const[c,...id]=key.split('|');return data[route().page].find(x=>x.cat===c&&x.id===id.join('|'))};
+function move(x,to){const s=route().page,a=list(s,x.cat),from=a.findIndex(y=>y.id===x.id);a.splice(to,0,...a.splice(from,1));run(()=>commit(s,reorder(a)),'Order saved')}
 
-        <div class="top-actions">
-          <span class="sync-pill font-mono" title="Data Sync Status">
-            <span class="sync-dot" id="sync-dot"></span>
-            <span class="sync-label" id="sync-text">Awaiting Sync</span>
-          </span>
-          <button type="button" class="icon-btn" id="phone-btn" onclick="togglePhone()" title="Mobile Preview" aria-label="Toggle Mobile Preview">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
-          </button>
-          <button type="button" class="btn solid publish-btn" onclick="publishAll()">Save</button>
-        </div>
-      </div>
-    </header>
-
-    <div class="subtabs-wrap" id="subtabs-wrap" style="display:none;">
-      <div class="subtabs-inner" id="subtabs"></div>
-    </div>
-
-    <main class="main" id="workspace" role="main"></main>
-  </div>
-
-  <div class="drawer-bg" id="drawer-bg" onclick="if(event.target===this) closeDrawer()">
-    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div class="drawer-head">
-        <div>
-          <div class="kicker font-mono" id="drawer-kicker">EDIT ITEM</div>
-          <h2 class="font-display" id="drawer-title" style="margin:0;font-size:19px;">Project</h2>
-        </div>
-        <button type="button" class="icon-btn" onclick="closeDrawer()" aria-label="Close Editor">✕</button>
-      </div>
-      <div class="drawer-body" id="drawer-body"></div>
-      <div class="drawer-foot">
-        <button type="button" class="btn danger sm" id="drawer-del" onclick="deleteEditing()">Delete</button>
-        <div style="display:flex;gap:8px;margin-left:auto;">
-          <button type="button" class="btn sm" onclick="closeDrawer()">Cancel</button>
-          <button type="button" class="btn solid sm" onclick="saveEditing()">Save Item</button>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-
-  <div class="confirm-bg" id="confirm-discard-bg" role="alertdialog" aria-modal="true" aria-labelledby="confirm-discard-title" onclick="if(event.target===this) keepEditing()">
-    <div class="confirm-card">
-      <div class="kicker font-mono">UNSAVED CHANGES</div>
-      <h3 class="font-display" id="confirm-discard-title">Discard this project?</h3>
-      <p id="confirm-discard-desc">You haven't clicked Save Item yet. Keep editing or discard this draft?</p>
-      <div class="confirm-actions">
-        <button type="button" class="btn sm" onclick="keepEditing()">Keep Editing</button>
-        <button type="button" class="btn danger sm" id="confirm-discard-btn" onclick="discardEditing()">Discard Project</button>
-      </div>
-    </div>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite">Saved</div>
-
-  <script>
-    // Clean, zero-dummy-data state — ready for real website JSON import or Cloud Sync
-    const DEFAULT_STATE = {
-      page: 'overview',
-      subtab: 'all',
-      range: '30d',
-      search: '',
-      dirty: false,
-      settings: {
-        siteTitle: 'NADER NIZAR',
-        siteSubtitle: 'Software Engineer & Art Director',
-        designTitle: 'SHAPING VISUAL IDENTITIES',
-        designSubtitle: 'Graphic Designer • 8 Years Craft',
-        designBio: '',
-        engTitle: 'BUILDING SCALABLE SYSTEMS',
-        engSubtitle: 'Software Engineer • JUST CS ’26',
-        engBio: '',
-        email: '1nader1nizar1@gmail.com',
-        phone: '+962777765515',
-        github: 'https://github.com/1nader1',
-        linkedin: 'https://linkedin.com/in/nader-rizq',
-        behance: '',
-        instagram: '',
-        analyticsOn: false,
-        showDrafts: false,
-        maintenance: false
-      },
-      cloud: {
-        firebaseProjectId: 'nader-portfolio-dash',
-        firebaseApiKey: 'AIzaSyBcLHUKj10kvaInR6Lu2Ofpi7to_-9UJx8',
-        firebaseAuthDomain: 'nader-portfolio-dash.firebaseapp.com',
-        firebaseAppId: '1:686716541023:web:2bfe2d17b3d37a694e23ea',
-        firebaseMeasurementId: 'G-M4QYEML15Q',
-        adminEmail: '1nader1nizar1@gmail.com',
-        cloudinaryName: 'iwzasyb8',
-        cloudinaryPreset: 'portfolio_unsigned',
-        formspreeEndpoint: '',
-        analyticsEndpoint: ''
-      },
-      analytics: null,
-      design: {
-        branding: [],
-        logos: [],
-        posters: [],
-        social: [],
-        uiux: []
-      },
-      software: {
-        fullstack: [],
-        frontend: [],
-        backend: [],
-        mobile: [],
-        uiux: []
-      },
-      inbox: []
-    };
-
-    const DASH_LS_KEY = 'nader_admin_dashboard_state_v4';
-    const STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let editing = null;
-
-    try {
-      const savedRaw = localStorage.getItem(DASH_LS_KEY);
-      if (savedRaw) {
-        const parsed = JSON.parse(savedRaw);
-        if (parsed.settings) Object.assign(STATE.settings, parsed.settings);
-        if (parsed.design) Object.assign(STATE.design, parsed.design);
-        if (parsed.software) Object.assign(STATE.software, parsed.software);
-        if (parsed.cloud) Object.assign(STATE.cloud, parsed.cloud);
-        if (!STATE.cloud.cloudinaryName) STATE.cloud.cloudinaryName = 'iwzasyb8';
-        if (Array.isArray(parsed.inbox)) STATE.inbox = parsed.inbox;
-        if (parsed.analytics) STATE.analytics = parsed.analytics;
-      }
-    } catch (_) {}
-
-    function isCloudConfigured() {
-      return Boolean(STATE.cloud && STATE.cloud.firebaseProjectId && STATE.cloud.firebaseApiKey);
-    }
-    function designProjectCount() {
-      return Object.values(STATE.design).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0);
-    }
-    function softwareProjectCount() {
-      return Object.values(STATE.software).reduce((a, b) => a + (Array.isArray(b) ? b.length : 0), 0);
-    }
-    function totalProjectCount() {
-      return designProjectCount() + softwareProjectCount();
-    }
-    function esc(s) {
-      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove('show'), 2300);
-    }
-    function updateSyncBadge() {
-      const dot = document.getElementById('sync-dot');
-      const txt = document.getElementById('sync-text');
-      if (!dot || !txt) return;
-      if (STATE.dirty) {
-        dot.className = 'sync-dot dirty';
-        txt.textContent = 'Unsaved';
-      } else if (isCloudConfigured()) {
-        dot.className = 'sync-dot ok';
-        txt.textContent = 'Keys Ready';
-      } else if (totalProjectCount() > 0) {
-        dot.className = 'sync-dot ok';
-        txt.textContent = 'Saved Local';
-      } else {
-        dot.className = 'sync-dot';
-        txt.textContent = 'Awaiting Sync';
-      }
-    }
-    function persistLocal() {
-      try {
-        localStorage.setItem(DASH_LS_KEY, JSON.stringify({
-          settings: STATE.settings,
-          design: STATE.design,
-          software: STATE.software,
-          cloud: STATE.cloud,
-          inbox: STATE.inbox,
-          analytics: STATE.analytics
-        }));
-      } catch (_) {}
-    }
-    function markDirty() {
-      STATE.dirty = true;
-      updateSyncBadge();
-      persistLocal();
-    }
-    function publishAll() {
-      STATE.dirty = false;
-      persistLocal();
-      updateSyncBadge();
-      toast(isCloudConfigured() ? 'Saved locally — ready to sync with Firebase' : 'Saved locally in browser');
-    }
-    function resetAllLocal() {
-      if (!confirm('Clear all locally saved dashboard changes?')) return;
-      try { localStorage.removeItem(DASH_LS_KEY); } catch (_) {}
-      const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      Object.assign(STATE, fresh);
-      render();
-      toast('Reset to clean awaiting state');
-    }
-    function togglePhone() {
-      document.body.classList.toggle('phone-preview');
-    }
-    function setPage(p) {
-      STATE.page = p;
-      STATE.subtab = 'all';
-      STATE.search = '';
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.page === p));
-      render();
-    }
-    function setSubtab(st) {
-      STATE.subtab = st;
-      render();
-    }
-
-    function renderSubtabs() {
-      const wrap = document.getElementById('subtabs-wrap');
-      const inner = document.getElementById('subtabs');
-      const navInbox = document.getElementById('nav-inbox-cnt');
-      const unread = STATE.inbox.filter(x => x.unread).length;
-      if (navInbox) navInbox.textContent = unread ? `(${unread})` : '';
-
-      if (STATE.page === 'design') {
-        wrap.style.display = 'block';
-        const d = STATE.design;
-        const total = designProjectCount();
-        const list = [
-          ['all', 'All Design', total],
-          ['branding', 'Branding', d.branding.length],
-          ['logos', 'Logos', d.logos.length],
-          ['posters', 'Posters', d.posters.length],
-          ['social', 'Social', d.social.length],
-          ['uiux', 'UI / UX', d.uiux.length]
-        ];
-        inner.innerHTML = list.map(([k,l,c]) => `<button type="button" class="subtab ${STATE.subtab===k?'active':''}" onclick="setSubtab('${k}')">${l}<span class="cnt">(${c})</span></button>`).join('');
-      } else if (STATE.page === 'software') {
-        wrap.style.display = 'block';
-        const s = STATE.software;
-        const total = softwareProjectCount();
-        const list = [
-          ['all', 'All Software', total],
-          ['fullstack', 'Full-Stack', s.fullstack.length],
-          ['frontend', 'Front-End', s.frontend.length],
-          ['backend', 'Back-End', s.backend.length],
-          ['mobile', 'Mobile', s.mobile.length],
-          ['uiux', 'UI / UX', s.uiux.length]
-        ];
-        inner.innerHTML = list.map(([k,l,c]) => `<button type="button" class="subtab ${STATE.subtab===k?'active':''}" onclick="setSubtab('${k}')">${l}<span class="cnt">(${c})</span></button>`).join('');
-      } else {
-        wrap.style.display = 'none';
-        inner.innerHTML = '';
-      }
-    }
-
-    function renderAnalytics() {
-      const totalProj = totalProjectCount();
-      const inboxCount = STATE.inbox.length;
-      const connected = Boolean(STATE.analytics && STATE.settings.analyticsOn);
-      return `
-        <div class="page-head">
-          <div>
-            <div class="kicker font-mono">REAL TELEMETRY &amp; STATUS</div>
-            <h1 class="page-title font-display">Overview</h1>
-          </div>
-          <div class="page-head-actions">
-            ${['7d','30d','90d'].map(r => `<button type="button" class="btn sm ${STATE.range===r?'solid':''}" onclick="STATE.range='${r}';render();">${r.toUpperCase()}</button>`).join('')}
-          </div>
-        </div>
-
-        <div class="info-banner">
-          <div class="info-banner-text">
-            <strong>Clean slate — no mock numbers.</strong> This dashboard is waiting for live analytics &amp; real website project data. Import your portfolio JSON or configure your live endpoint in <strong>Settings → Cloud Sync</strong>.
-          </div>
-          <div class="page-head-actions">
-            <label class="btn sm solid" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
-            <button type="button" class="btn sm" onclick="setPage('settings')">Cloud Setup</button>
-          </div>
-        </div>
-
-        <section class="kpi-grid" aria-label="Key Metrics">
-          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('design')">
-            <span class="kpi-label font-mono">Design Works</span>
-            <span class="kpi-val font-display ${designProjectCount() ? '' : 'empty'}">${designProjectCount()}</span>
-            <span class="kpi-delta font-mono">Branding, Logos, Posters, Social, UI</span>
-          </div>
-          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('software')">
-            <span class="kpi-label font-mono">Software Systems</span>
-            <span class="kpi-val font-display ${softwareProjectCount() ? '' : 'empty'}">${softwareProjectCount()}</span>
-            <span class="kpi-delta font-mono">Full-Stack, Front-End, Back-End, Mobile</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label font-mono">Total Visits</span>
-            <span class="kpi-val font-display empty">—</span>
-            <span class="kpi-delta font-mono">${connected ? 'Live' : 'Awaiting analytics'}</span>
-          </div>
-          <div class="kpi-card" style="cursor:pointer;" onclick="setPage('inbox')">
-            <span class="kpi-label font-mono">Inbox Messages</span>
-            <span class="kpi-val font-display ${inboxCount ? '' : 'empty'}">${inboxCount}</span>
-            <span class="kpi-delta font-mono">${inboxCount ? 'View briefs' : 'No inquiries yet'}</span>
-          </div>
-        </section>
-
-        <div class="grid-2">
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title font-display">Visits Overview</h2>
-                <div class="card-sub font-mono">Range: ${STATE.range.toUpperCase()}</div>
-              </div>
-              <span class="pill wait font-mono">Awaiting Data</span>
-            </div>
-            <div class="chart-empty">
-              <strong style="font-size:14px;">No traffic data recorded yet</strong>
-              <span style="font-size:12px;color:var(--muted);max-width:340px;">Connect Firebase (GA4 Measurement ID) or an analytics endpoint to populate real visitor charts here.</span>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head">
-              <h2 class="card-title font-display">Top Projects</h2>
-              <span class="card-sub font-mono">Most opened</span>
-            </div>
-            <div class="empty-state" style="padding:26px 14px;">
-              <div class="empty-icon font-mono">0</div>
-              <p class="empty-title">Waiting for real project views</p>
-              <p class="empty-desc">Rankings appear automatically once live projects and tracking events are connected.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2-eq" style="margin-top:16px;">
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head">
-              <h2 class="card-title font-display">Audience Split</h2>
-              <span class="pill font-mono">No Telemetry</span>
-            </div>
-            <p style="font-size:13px;color:var(--muted);margin:0;">Device &amp; discipline ratios (Mobile vs Desktop, Design vs Software) will compute automatically from real sessions.</p>
-          </div>
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head">
-              <h2 class="card-title font-display">Live Sync Checklist</h2>
-              <span class="pill ${isCloudConfigured()?'live':'wait'} font-mono">${isCloudConfigured()?'Configured':'Pending'}</span>
-            </div>
-            <div class="toggle-row" style="padding:10px 0;">
-              <div class="toggle-info"><div class="toggle-title" style="font-size:13.5px;">Portfolio JSON / Projects</div><div class="toggle-desc">${totalProj ? `${totalProj} projects loaded` : 'Not imported yet'}</div></div>
-              <span class="pill ${totalProj?'live':'wait'} font-mono">${totalProj?'Ready':'Waiting'}</span>
-            </div>
-            <div class="toggle-row" style="padding:10px 0;">
-              <div class="toggle-info"><div class="toggle-title" style="font-size:13.5px;">Firebase &amp; Cloudinary Keys</div><div class="toggle-desc">${isCloudConfigured() ? 'Firebase keys saved' : 'Add Firebase keys in Settings'}</div></div>
-              <span class="pill ${isCloudConfigured()?'live':'wait'} font-mono">${isCloudConfigured()?'Ready':'Waiting'}</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function fieldInput(key, label, full=false, area=false, placeholder='') {
-      const val = esc(STATE.settings[key]);
-      return `<div class="field ${full?'full':''}">
-        <label for="set-${key}">${label}</label>
-        ${area
-          ? `<textarea class="textarea" id="set-${key}" placeholder="${esc(placeholder)}" oninput="STATE.settings.${key}=this.value;markDirty();">${val}</textarea>`
-          : `<input class="input" id="set-${key}" value="${val}" placeholder="${esc(placeholder)}" oninput="STATE.settings.${key}=this.value;markDirty();" />`}
-      </div>`;
-    }
-    function toggleRow(key, title, desc) {
-      const on = !!STATE.settings[key];
-      return `<div class="toggle-row">
-        <div class="toggle-info"><div class="toggle-title">${title}</div><div class="toggle-desc">${desc}</div></div>
-        <button type="button" class="switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${title}" onclick="STATE.settings.${key}=!STATE.settings.${key};markDirty();render();"></button>
-      </div>`;
-    }
-
-    function renderSettings() {
-      return `
-        <div class="page-head">
-          <div>
-            <div class="kicker font-mono">SITE PROFILE, SYNC &amp; CONTROLS</div>
-            <h1 class="page-title font-display">Settings</h1>
-          </div>
-          <div class="page-head-actions">
-            <label class="btn sm" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
-            <button type="button" class="btn sm" onclick="exportConfig()">Export JSON</button>
-            <button type="button" class="btn sm danger" onclick="resetAllLocal()">Reset</button>
-            <button type="button" class="btn sm solid" onclick="publishAll()">Save Settings</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h2 class="card-title font-display">Profile &amp; Hero Copy</h2><span class="card-sub font-mono">Editable</span></div>
-          <div class="form-grid">
-            ${fieldInput('siteTitle', 'Gateway Main Title')}
-            ${fieldInput('siteSubtitle', 'Gateway Subtitle')}
-            ${fieldInput('designTitle', 'Design Hero Title')}
-            ${fieldInput('designSubtitle', 'Design Hero Subtitle')}
-            ${fieldInput('designBio', 'Design Bio', true, true, 'Short intro for Graphic Design world...')}
-            ${fieldInput('engTitle', 'Software Hero Title')}
-            ${fieldInput('engSubtitle', 'Software Hero Subtitle')}
-            ${fieldInput('engBio', 'Software Bio', true, true, 'Short intro for Software Engineering world...')}
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title font-display">Cloud Sync</h2>
-            <span class="sync-status font-mono"><span class="sync-dot ${isCloudConfigured()?'ok':''}"></span>${isCloudConfigured()?'Keys Configured':'Awaiting Keys'}</span>
-          </div>
-          <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.6;">Connect <strong>Firebase</strong> (Firestore + Auth + Analytics), <strong>Cloudinary</strong> (images/GIFs), and an optional <strong>Formspree</strong> endpoint for instant email alerts. Until connected, changes stay safely in local storage and export as JSON.</p>
-          <div class="form-grid">
-            <div class="field"><label for="cl-fb-proj">Firebase Project ID</label><input class="input" id="cl-fb-proj" value="${esc(STATE.cloud.firebaseProjectId||'')}" placeholder="nader-portfolio" oninput="saveCloudField('firebaseProjectId',this.value)" /></div>
-            <div class="field"><label for="cl-fb-key">Firebase Web API Key</label><input class="input" id="cl-fb-key" value="${esc(STATE.cloud.firebaseApiKey||'')}" placeholder="AIzaSy..." oninput="saveCloudField('firebaseApiKey',this.value)" /></div>
-            <div class="field"><label for="cl-fb-auth">Firebase Auth Domain</label><input class="input" id="cl-fb-auth" value="${esc(STATE.cloud.firebaseAuthDomain||'')}" placeholder="nader-portfolio.firebaseapp.com" oninput="saveCloudField('firebaseAuthDomain',this.value)" /></div>
-            <div class="field"><label for="cl-fb-app">Firebase App ID</label><input class="input" id="cl-fb-app" value="${esc(STATE.cloud.firebaseAppId||'')}" placeholder="1:123456:web:abc..." oninput="saveCloudField('firebaseAppId',this.value)" /></div>
-            <div class="field"><label for="cl-fb-ga">Measurement ID (GA4)</label><input class="input" id="cl-fb-ga" value="${esc(STATE.cloud.firebaseMeasurementId||'')}" placeholder="G-XXXXXXXXXX" oninput="saveCloudField('firebaseMeasurementId',this.value)" /></div>
-            <div class="field"><label for="cl-admin">Admin Email (Auth Lock)</label><input class="input" id="cl-admin" value="${esc(STATE.cloud.adminEmail||'')}" placeholder="1nader1nizar1@gmail.com" oninput="saveCloudField('adminEmail',this.value)" /></div>
-            <div class="field"><label for="cl-cd-name">Cloudinary Cloud Name</label><input class="input" id="cl-cd-name" value="${esc(STATE.cloud.cloudinaryName||'')}" placeholder="your-cloud-name" oninput="saveCloudField('cloudinaryName',this.value)" /></div>
-            <div class="field"><label for="cl-cd-preset">Cloudinary Unsigned Preset</label><input class="input" id="cl-cd-preset" value="${esc(STATE.cloud.cloudinaryPreset||'')}" placeholder="portfolio_unsigned" oninput="saveCloudField('cloudinaryPreset',this.value)" /></div>
-            <div class="field"><label for="cl-fs-url">Formspree Endpoint (optional)</label><input class="input" id="cl-fs-url" value="${esc(STATE.cloud.formspreeEndpoint||'')}" placeholder="https://formspree.io/f/xxxxxxx" oninput="saveCloudField('formspreeEndpoint',this.value)" /></div>
-            <div class="field"><label for="cl-an-url">Custom Analytics URL (optional)</label><input class="input" id="cl-an-url" value="${esc(STATE.cloud.analyticsEndpoint||'')}" placeholder="https://..." oninput="saveCloudField('analyticsEndpoint',this.value)" /></div>
-          </div>
-        </div>
-
-        <div class="grid-2-eq">
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head"><h2 class="card-title font-display">Contact &amp; Social</h2></div>
-            <div class="form-grid" style="grid-template-columns:1fr;">
-              ${fieldInput('email', 'Email Address')}
-              ${fieldInput('phone', 'Phone Number')}
-              ${fieldInput('github', 'GitHub URL')}
-              ${fieldInput('linkedin', 'LinkedIn URL')}
-              ${fieldInput('behance', 'Behance URL', false, false, 'https://behance.net/...')}
-              ${fieldInput('instagram', 'Instagram URL', false, false, 'https://instagram.com/...')}
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-head"><h2 class="card-title font-display">Site Controls</h2></div>
-            ${toggleRow('analyticsOn', 'Analytics Tracking', 'Enable once a live endpoint is connected')}
-            ${toggleRow('showDrafts', 'Show Drafts in Preview', 'Display unpublished projects while editing')}
-            ${toggleRow('maintenance', 'Maintenance Mode', 'Show temporary banner to visitors')}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderInbox() {
-      return `
-        <div class="page-head">
-          <div><div class="kicker font-mono">CLIENT BRIEFS &amp; INQUIRIES</div><h1 class="page-title font-display">Inbox</h1></div>
-          ${STATE.inbox.length ? `<button type="button" class="btn sm" onclick="STATE.inbox.forEach(x=>x.unread=false);markDirty();render();">Mark All Read</button>` : ''}
-        </div>
-        ${STATE.inbox.length
-          ? `<div class="item-list">${STATE.inbox.map((m, i) => `
-              <div class="item-row">
-                <div class="row-lead"><div class="item-badge font-display">${esc((m.from||'IN').slice(0,2).toUpperCase())}</div></div>
-                <div class="item-body">
-                  <div class="item-title">${esc(m.from)}</div>
-                  <div class="item-sub">${esc(m.topic)}</div>
-                  <div class="pills font-mono">
-                    <span class="pill ${m.unread?'draft':'live'}">${m.unread?'Unread':'Read'}</span>
-                    <span class="pill">${esc(m.world||'')}</span>
-                    <span class="pill">${esc(m.time||'')}</span>
-                  </div>
-                </div>
-                <div class="item-actions">
-                  <button type="button" class="btn sm" onclick="STATE.inbox[${i}].unread=!STATE.inbox[${i}].unread;markDirty();render();">${m.unread?'Mark Read':'Unread'}</button>
-                </div>
-              </div>`).join('')}</div>`
-          : `<div class="card"><div class="empty-state">
-               <div class="empty-icon font-mono">✉</div>
-               <p class="empty-title">No real inquiries yet</p>
-               <p class="empty-desc">Connect Firebase Firestore (inquiries collection) or Formspree to receive real client briefs right here.</p>
-             </div></div>`}
-      `;
-    }
-
-    function getRows(scope) {
-      const src = STATE[scope];
-      const q = STATE.search.trim().toLowerCase();
-      const cats = STATE.subtab === 'all' ? Object.keys(src) : [STATE.subtab];
-      const out = [];
-      cats.forEach(cat => {
-        (src[cat] || []).forEach((item, idx) => {
-          if (!q || (item.title + ' ' + item.sub + ' ' + (item.tags||[]).join(' ')).toLowerCase().includes(q)) {
-            out.push({ scope, cat, idx, item });
-          }
-        });
-      });
-      return out;
-    }
-
-    function renderItemsPage(scope, title, kicker) {
-      const rows = getRows(scope);
-      const isSearchEmpty = STATE.search.trim().length > 0 && rows.length === 0;
-      return `
-        <div class="page-head">
-          <div><div class="kicker font-mono">${kicker}</div><h1 class="page-title font-display">${title}</h1></div>
-          <div class="page-head-actions">
-            <label class="btn sm" style="cursor:pointer;">Import JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
-            <button type="button" class="btn sm solid" onclick="addNewItem('${scope}')">+ Add Project</button>
-          </div>
-        </div>
-
-        <div class="toolbar">
-          <input class="search-input" type="search" placeholder="Search title, subtitle, or tag..." value="${esc(STATE.search)}" oninput="STATE.search=this.value;renderWorkspaceOnly();" />
-          <span class="pill font-mono">${rows.length} items</span>
-        </div>
-
-        <div class="item-list" id="rows-container">
-          ${rows.length
-            ? rows.map(r => renderItemRow(r)).join('')
-            : (isSearchEmpty
-                ? `<div class="card" style="text-align:center;color:var(--muted);">No projects match your search.</div>`
-                : `<div class="card"><div class="empty-state">
-                     <div class="empty-icon font-mono">+</div>
-                     <p class="empty-title">Awaiting real projects from your website</p>
-                     <p class="empty-desc">No placeholder projects are loaded here so nothing gets mixed up. Import your real website JSON config, connect Firebase Firestore, or add a project manually.</p>
-                     <div class="empty-actions">
-                       <label class="btn sm solid" style="cursor:pointer;">Import Website JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" /></label>
-                       <button type="button" class="btn sm" onclick="addNewItem('${scope}')">+ Add Manually</button>
-                     </div>
-                   </div></div>`)}
-        </div>
-      `;
-    }
-
-    function renderItemRow({ scope, cat, idx, item }) {
-      const isFirst = idx === 0;
-      const isLast = idx === STATE[scope][cat].length - 1;
-      const imgCount = Array.isArray(item.images) ? item.images.length : (item.count || 0);
-      const coverSrc = Array.isArray(item.images) && item.images[0] && item.images[0].src ? item.images[0].src : '';
-      return `
-        <div class="item-row" draggable="true" data-scope="${scope}" data-cat="${cat}" data-idx="${idx}"
-             ondragstart="onRowDragStart(event,'${scope}','${cat}',${idx})"
-             ondragover="onRowDragOver(event,'${scope}','${cat}')"
-             ondragleave="this.classList.remove('drag-over')"
-             ondrop="onRowDrop(event,'${scope}','${cat}',${idx})"
-             ondragend="onRowDragEnd()">
-          <div class="row-lead">
-            <span class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder">⋮⋮</span>
-            <div class="item-badge font-display">${coverSrc ? `<img src="${esc(coverSrc)}" alt="${esc(item.title)}" />` : esc(item.badge || 'PR')}</div>
-          </div>
-          <div class="item-body">
-            <div class="item-title">${esc(item.title)}</div>
-            <div class="item-sub">${esc(item.sub)}</div>
-            <div class="pills font-mono">
-              <span class="pill ${item.status==='live'?'live':'draft'}">${item.status==='live'?'Live':'Draft'}</span>
-              <span class="pill">${cat.toUpperCase()}</span>
-              ${item.year ? `<span class="pill">${esc(item.year)}</span>` : ''}
-              <span class="pill">${imgCount} img</span>
-              ${(item.tags||[]).map(t => `<span class="pill">${esc(t)}</span>`).join('')}
-            </div>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="icon-btn" title="Move Up" aria-label="Move Up" ${isFirst?'disabled':''} onclick="moveItem('${scope}','${cat}',${idx},-1)">↑</button>
-            <button type="button" class="icon-btn" title="Move Down" aria-label="Move Down" ${isLast?'disabled':''} onclick="moveItem('${scope}','${cat}',${idx},1)">↓</button>
-            <button type="button" class="btn sm" onclick="toggleStatus('${scope}','${cat}','${item.id}')">${item.status==='live'?'Hide':'Publish'}</button>
-            <button type="button" class="btn sm solid" onclick="openEditor('${scope}','${cat}','${item.id}')">Edit</button>
-          </div>
-        </div>`;
-    }
-
-    function moveItem(scope, cat, idx, dir) {
-      const arr = STATE[scope][cat];
-      const ni = idx + dir;
-      if (ni < 0 || ni >= arr.length) return;
-      [arr[idx], arr[ni]] = [arr[ni], arr[idx]];
-      markDirty();
-      render();
-      toast('Order updated');
-    }
-    function toggleStatus(scope, cat, id) {
-      const it = STATE[scope][cat].find(x => x.id === id);
-      if (!it) return;
-      it.status = it.status === 'live' ? 'draft' : 'live';
-      markDirty();
-      render();
-      toast(it.status === 'live' ? 'Published' : 'Moved to draft');
-    }
-    function snapshotForm(draft) {
-      const t = document.getElementById('ed-title');
-      if (!t) return JSON.stringify(draft);
-      return JSON.stringify({
-        title: t.value.trim(),
-        sub: document.getElementById('ed-sub').value.trim(),
-        badge: document.getElementById('ed-badge').value.trim().toUpperCase(),
-        year: document.getElementById('ed-year').value.trim(),
-        status: document.getElementById('ed-status').value,
-        tags: document.getElementById('ed-tags').value.split(',').map(x => x.trim()).filter(Boolean),
-        url: document.getElementById('ed-url').value.trim(),
-        github: document.getElementById('ed-gh').value.trim(),
-        images: Array.isArray(draft.images) ? draft.images : []
-      });
-    }
-
-    function addNewItem(scope) {
-      const cat = STATE.subtab !== 'all' ? STATE.subtab : Object.keys(STATE[scope])[0];
-      const draft = {
-        id: 'proj-' + Date.now(), badge: 'PR', title: 'NEW PROJECT', sub: '',
-        year: '2026', count: 0, status: 'draft', tags: [], url: '', github: '', images: []
-      };
-      openEditor(scope, cat, null, draft);
-    }
-
-    function openEditor(scope, cat, id, newDraft) {
-      const isNew = !!newDraft;
-      const source = isNew ? newDraft : STATE[scope][cat].find(x => x.id === id);
-      if (!source) return;
-      const draft = JSON.parse(JSON.stringify(source));
-      if (!Array.isArray(draft.images)) draft.images = [];
-      const it = draft;
-      editing = { scope, cat, id: draft.id, isNew, draft, initialSnap: '' };
-      const delBtn = document.getElementById('drawer-del');
-      if (delBtn) delBtn.style.display = isNew ? 'none' : 'inline-flex';
-      document.getElementById('drawer-kicker').textContent = isNew
-        ? `ADD PROJECT // ${cat.toUpperCase()}`
-        : `${scope.toUpperCase()} // ${cat.toUpperCase()}`;
-      document.getElementById('drawer-title').textContent = isNew ? 'New Project' : it.title;
-      document.getElementById('drawer-body').innerHTML = `
-        <div class="form-grid" style="grid-template-columns:1fr;">
-          <div class="field"><label for="ed-title">Title</label><input class="input" id="ed-title" value="${esc(it.title)}" /></div>
-          <div class="field"><label for="ed-sub">Subtitle</label><input class="input" id="ed-sub" value="${esc(it.sub)}" placeholder="Short real description" /></div>
-          <div class="form-grid">
-            <div class="field"><label for="ed-badge">Badge (2 letters)</label><input class="input" id="ed-badge" maxlength="3" value="${esc(it.badge)}" /></div>
-            <div class="field"><label for="ed-year">Year</label><input class="input" id="ed-year" value="${esc(it.year)}" /></div>
-          </div>
-          <div class="form-grid">
-            <div class="field"><label for="ed-status">Status</label>
-              <select class="select" id="ed-status">
-                <option value="live" ${it.status==='live'?'selected':''}>Live</option>
-                <option value="draft" ${it.status==='draft'?'selected':''}>Draft</option>
-              </select>
-            </div>
-            <div class="field"><label for="ed-count">Assets Count</label><input class="input" id="ed-count" type="number" min="0" value="${it.count||0}" readonly /></div>
-          </div>
-          <div class="field"><label for="ed-tags">Tags (comma separated)</label><input class="input" id="ed-tags" value="${esc((it.tags||[]).join(', '))}" placeholder="RTL, Identity, .NET 8" /></div>
-          <div class="field"><label for="ed-url">Live Preview URL (optional)</label><input class="input" id="ed-url" value="${esc(it.url||'')}" placeholder="https://..." /></div>
-          <div class="field"><label for="ed-gh">GitHub URL (optional)</label><input class="input" id="ed-gh" value="${esc(it.github||'')}" placeholder="https://github.com/..." /></div>
-          <div class="field">
-            <label>Project Images &amp; Screens (Drag to Reorder)</label>
-            <div class="media-mgr">
-              <div class="media-mgr-bar">
-                <label class="btn sm solid" style="cursor:pointer;">+ Upload<input type="file" accept="image/*" multiple style="display:none;" onchange="handleMediaUpload(this)" /></label>
-                <input class="input" id="ed-img-url" placeholder="Or paste image URL..." style="flex:1 1 140px;min-width:0;padding:7px 10px;font-size:12px;" />
-                <button type="button" class="btn sm" onclick="addMediaByUrl()">Add</button>
-              </div>
-              <div class="media-grid" id="ed-media-grid"></div>
-            </div>
-          </div>
-        </div>
-      `;
-      renderMediaGrid();
-      editing.initialSnap = snapshotForm(draft);
-      document.getElementById('drawer-bg').classList.add('open');
-    }
-    function hasUnsavedEditorChanges() {
-      if (!editing) return false;
-      if (editing.isNew) return true;
-      return snapshotForm(editing.draft) !== editing.initialSnap;
-    }
-    function closeDrawer(force) {
-      if (!editing) return;
-      if (!force && hasUnsavedEditorChanges()) {
-        const titleEl = document.getElementById('confirm-discard-title');
-        const descEl = document.getElementById('confirm-discard-desc');
-        const btnEl = document.getElementById('confirm-discard-btn');
-        if (titleEl) titleEl.textContent = editing.isNew ? 'Discard new project?' : 'Discard unsaved changes?';
-        if (descEl) descEl.textContent = editing.isNew
-          ? "You haven't clicked Save Item yet. Keep editing or discard this project?"
-          : "You have unsaved edits. Keep editing or discard your changes?";
-        if (btnEl) btnEl.textContent = editing.isNew ? 'Discard Project' : 'Discard Changes';
-        document.getElementById('confirm-discard-bg').classList.add('open');
-        return;
-      }
-      document.getElementById('confirm-discard-bg').classList.remove('open');
-      document.getElementById('drawer-bg').classList.remove('open');
-      editing = null;
-    }
-    function keepEditing() {
-      document.getElementById('confirm-discard-bg').classList.remove('open');
-    }
-    function discardEditing() {
-      const wasNew = editing && editing.isNew;
-      closeDrawer(true);
-      toast(wasNew ? 'Project discarded' : 'Changes discarded');
-    }
-    function saveEditing() {
-      if (!editing) return;
-      const it = editing.draft;
-      it.title = document.getElementById('ed-title').value.trim() || it.title;
-      it.sub = document.getElementById('ed-sub').value.trim();
-      it.badge = document.getElementById('ed-badge').value.trim().toUpperCase() || it.badge;
-      it.year = document.getElementById('ed-year').value.trim() || it.year;
-      it.status = document.getElementById('ed-status').value;
-      it.count = Array.isArray(it.images) ? it.images.length : 0;
-      it.tags = document.getElementById('ed-tags').value.split(',').map(x => x.trim()).filter(Boolean);
-      it.url = document.getElementById('ed-url').value.trim();
-      it.github = document.getElementById('ed-gh').value.trim();
-      const arr = STATE[editing.scope][editing.cat];
-      const wasNew = editing.isNew;
-      if (wasNew) {
-        arr.unshift(it);
-      } else {
-        const idx = arr.findIndex(x => x.id === editing.id);
-        if (idx !== -1) arr[idx] = it;
-      }
-      markDirty();
-      closeDrawer(true);
-      render();
-      toast(wasNew ? 'Project added' : 'Saved item');
-    }
-    function deleteEditing() {
-      if (!editing || editing.isNew) return;
-      STATE[editing.scope][editing.cat] = STATE[editing.scope][editing.cat].filter(x => x.id !== editing.id);
-      markDirty();
-      closeDrawer(true);
-      render();
-      toast('Item deleted');
-    }
-
-    function saveCloudField(key, val) {
-      STATE.cloud[key] = val.trim();
-      markDirty();
-    }
-    function exportConfig() {
-      const blob = new Blob([JSON.stringify({
-        settings: STATE.settings,
-        design: STATE.design,
-        software: STATE.software,
-        cloud: STATE.cloud,
-        inbox: STATE.inbox
-      }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'nader-portfolio-config.json';
-      a.click();
-      toast('Exported nader-portfolio-config.json');
-    }
-    function importConfig(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          if (parsed.settings) Object.assign(STATE.settings, parsed.settings);
-          if (parsed.design) Object.assign(STATE.design, parsed.design);
-          if (parsed.software) Object.assign(STATE.software, parsed.software);
-          if (!parsed.design && parsed.frontend) {
-            ['branding','logos','posters','social','uiux'].forEach(k => { if (Array.isArray(parsed.frontend[k])) STATE.design[k] = parsed.frontend[k]; });
-          }
-          if (!parsed.software && parsed.backend) {
-            if (Array.isArray(parsed.backend.fullstack)) STATE.software.fullstack = parsed.backend.fullstack;
-            if (Array.isArray(parsed.backend.api)) STATE.software.backend = parsed.backend.api;
-            if (Array.isArray(parsed.backend.mobile)) STATE.software.mobile = parsed.backend.mobile;
-          }
-          if (parsed.cloud) Object.assign(STATE.cloud, parsed.cloud);
-          if (Array.isArray(parsed.inbox)) STATE.inbox = parsed.inbox;
-          STATE.dirty = false;
-          persistLocal();
-          render();
-          toast('Imported real config successfully');
-        } catch (_) { toast('Invalid JSON file'); }
-      };
-      r.readAsText(file);
-      input.value = '';
-    }
-
-    function renderWorkspaceOnly() {
-      const el = document.getElementById('rows-container');
-      if (!el) return;
-      const rows = getRows(STATE.page);
-      el.innerHTML = rows.length ? rows.map(r => renderItemRow(r)).join('') : `<div class="card" style="text-align:center;color:var(--muted);">No matching items.</div>`;
-    }
-
-    function render() {
-      renderSubtabs();
-      updateSyncBadge();
-      const ws = document.getElementById('workspace');
-      if (STATE.page === 'overview') ws.innerHTML = renderAnalytics();
-      else if (STATE.page === 'design') ws.innerHTML = renderItemsPage('design', 'Design', 'BRANDING, LOGOS, POSTERS, SOCIAL &amp; UI/UX');
-      else if (STATE.page === 'software') ws.innerHTML = renderItemsPage('software', 'Software', 'FULL-STACK, FRONT-END, BACK-END, MOBILE &amp; UI/UX');
-      else if (STATE.page === 'inbox') ws.innerHTML = renderInbox();
-      else if (STATE.page === 'settings') ws.innerHTML = renderSettings();
-    }
-
-    // Row drag-and-drop
-    let _dragRow = null;
-    function onRowDragStart(e, scope, cat, idx) {
-      _dragRow = { scope, cat, idx };
-      e.dataTransfer.effectAllowed = 'move';
-      try { e.dataTransfer.setData('text/plain', `${scope}:${cat}:${idx}`); } catch (_) {}
-      e.currentTarget.classList.add('dragging');
-    }
-    function onRowDragOver(e, scope, cat) {
-      if (!_dragRow || _dragRow.scope !== scope || _dragRow.cat !== cat) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      e.currentTarget.classList.add('drag-over');
-    }
-    function onRowDrop(e, scope, cat, targetIdx) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('drag-over');
-      if (!_dragRow || _dragRow.scope !== scope || _dragRow.cat !== cat) return;
-      const from = _dragRow.idx;
-      if (from === targetIdx) return;
-      const arr = STATE[scope][cat];
-      const [moved] = arr.splice(from, 1);
-      arr.splice(targetIdx, 0, moved);
-      _dragRow = null;
-      markDirty();
-      render();
-      toast('Reordered');
-    }
-    function onRowDragEnd() {
-      _dragRow = null;
-      document.querySelectorAll('.item-row.dragging, .item-row.drag-over').forEach(el => el.classList.remove('dragging', 'drag-over'));
-    }
-
-    // Media manager inside drawer
-    let _dragMediaIdx = null;
-    function getEditingItem() {
-      if (!editing) return null;
-      return editing.draft || null;
-    }
-    function renderMediaGrid() {
-      const it = getEditingItem();
-      const grid = document.getElementById('ed-media-grid');
-      if (!it || !grid) return;
-      if (!Array.isArray(it.images)) it.images = [];
-      const countInp = document.getElementById('ed-count');
-      if (countInp) countInp.value = it.images.length;
-      if (!it.images.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;font-size:11.5px;color:var(--muted);text-align:center;padding:12px;">No images yet. Upload from device or paste a URL above.</div>`;
-        return;
-      }
-      grid.innerHTML = it.images.map((m, i) => `
-        <div class="media-tile" draggable="true"
-             ondragstart="onMediaDragStart(event,${i})"
-             ondragover="event.preventDefault();this.classList.add('drag-over')"
-             ondragleave="this.classList.remove('drag-over')"
-             ondrop="onMediaDrop(event,${i})"
-             ondragend="onMediaDragEnd()">
-          <div class="media-thumb">
-            ${i === 0 ? '<span class="media-cover-badge font-mono">COVER</span>' : ''}
-            ${m.src ? `<img src="${esc(m.src)}" alt="${esc(m.cap||'')}" />` : `<span class="font-mono" style="font-size:9px;color:var(--muted);">NO IMG</span>`}
-          </div>
-          <input class="media-cap" value="${esc(m.cap||'')}" placeholder="Caption / Tag" oninput="updateMediaCap(${i},this.value)" />
-          <div class="media-acts">
-            <label class="media-btn" style="text-align:center;cursor:pointer;" title="Replace image">Swap<input type="file" accept="image/*" style="display:none;" onchange="replaceMediaFile(${i},this)" /></label>
-            ${i > 0 ? `<button type="button" class="media-btn" onclick="setMediaCover(${i})" title="Move to cover">Cover</button>` : ''}
-            <button type="button" class="media-btn danger" onclick="removeMedia(${i})" title="Delete image">✕</button>
-          </div>
-        </div>
-      `).join('');
-    }
-    function onMediaDragStart(e, idx) { _dragMediaIdx = idx; e.dataTransfer.effectAllowed = 'move'; e.currentTarget.classList.add('dragging'); }
-    function onMediaDrop(e, targetIdx) {
-      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
-      const it = getEditingItem();
-      if (!it || _dragMediaIdx === null || _dragMediaIdx === targetIdx) return;
-      const [moved] = it.images.splice(_dragMediaIdx, 1);
-      it.images.splice(targetIdx, 0, moved);
-      _dragMediaIdx = null; renderMediaGrid(); toast('Image order updated');
-    }
-    function onMediaDragEnd() {
-      _dragMediaIdx = null;
-      document.querySelectorAll('.media-tile.dragging, .media-tile.drag-over').forEach(el => el.classList.remove('dragging', 'drag-over'));
-    }
-    function updateMediaCap(i, val) { const it = getEditingItem(); if (it && it.images[i]) { it.images[i].cap = val; } }
-    function setMediaCover(i) {
-      const it = getEditingItem(); if (!it || i <= 0 || !it.images[i]) return;
-      const [mv] = it.images.splice(i, 1); it.images.unshift(mv);
-      renderMediaGrid(); toast('Set as cover');
-    }
-    function removeMedia(i) { const it = getEditingItem(); if (!it) return; it.images.splice(i, 1); renderMediaGrid(); }
-    function addMediaByUrl() {
-      const it = getEditingItem(); const inp = document.getElementById('ed-img-url');
-      if (!it || !inp || !inp.value.trim()) return;
-      it.images.push({ src: inp.value.trim(), cap: `Asset 0${it.images.length+1}` });
-      inp.value = ''; renderMediaGrid(); toast('Image URL added');
-    }
-    function handleMediaUpload(input) {
-      const it = getEditingItem(); const files = Array.from(input.files || []);
-      if (!it || !files.length) return;
-      files.forEach(file => {
-        const r = new FileReader();
-        r.onload = () => { it.images.push({ src: r.result, cap: file.name.replace(/\.[^.]+$/, '') }); renderMediaGrid(); };
-        r.readAsDataURL(file);
-      });
-      input.value = ''; toast(`Added ${files.length} image(s)`);
-    }
-    function replaceMediaFile(i, input) {
-      const it = getEditingItem(); const file = input.files && input.files[0];
-      if (!it || !file || !it.images[i]) return;
-      const r = new FileReader();
-      r.onload = () => { it.images[i].src = r.result; if (!it.images[i].cap) it.images[i].cap = file.name.replace(/\.[^.]+$/, ''); renderMediaGrid(); toast('Image replaced'); };
-      r.readAsDataURL(file); input.value = '';
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        const cBg = document.getElementById('confirm-discard-bg');
-        if (cBg && cBg.classList.contains('open')) keepEditing();
-        else closeDrawer();
-      }
-    });
-    render();
-  </script>
-
-  <div id="gate">
-    <form id="gate-form">
-      <h2 style="margin:0;text-align:center">Nader Studio Admin</h2>
-      <input id="gate-email" type="email" placeholder="Email" autocomplete="username" required>
-      <input id="gate-pass" type="password" placeholder="Password" autocomplete="current-password" required>
-      <button id="gate-btn" type="submit" disabled>Sign in</button>
-      <div id="gate-msg"></div>
-    </form>
-  </div>
-  <button id="logout" type="button">Sign out</button>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script type="application/json" id="seed">{"design":{"branding":[{"id":"br-nisaq-نِساق","title":"NISAQ | نِساق","sub":"Zain Mobile Swashes + GE SS Two","badge":"NI","year":"2026","status":"live","count":4,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/nisaq-stage.jpg","cap":"01 // Keynote Stage & Pattern"},{"src":"assets/branding/nisaq-vip.jpg","cap":"02 // VIP Event Box & Embossing"},{"src":"assets/branding/nisaq-booth.jpg","cap":"03 // Exhibition Booth Spatial"},{"src":"assets/branding/nisaq-wall.jpg","cap":"04 // 3D Metallic Reception Sign"}],"raw":"{\"num\":\"01\",\"name\":\"NISAQ | نِساق\",\"yr\":\"2026\",\"desc\":\"Modern marketing & corporate events brand identity uniting a geometric interlocking Arabic monogram, signature Lime-and-Carbon palette, compact event iconography, and full spatial/print guidelines.\",\"colors\":[\"#A2C851\",\"#161716\",\"#9B9A9A\",\"#C9C8C8\"],\"type\":\"Zain Mobile Swashes + GE SS Two\",\"gallery\":[{\"src\":\"assets/branding/nisaq-stage.jpg\",\"caption\":\"01 // Keynote Stage & Pattern\",\"orient\":\"wide\"},{\"src\":\"assets/branding/nisaq-vip.jpg\",\"caption\":\"02 // VIP Event Box & Embossing\",\"orient\":\"square\"},{\"src\":\"assets/branding/nisaq-booth.jpg\",\"caption\":\"03 // Exhibition Booth Spatial\",\"orient\":\"wide\"},{\"src\":\"assets/branding/nisaq-wall.jpg\",\"caption\":\"04 // 3D Metallic Reception Sign\",\"orient\":\"square\"}]}"},{"id":"br-sadim-سديم","title":"SADIM | سديم","sub":"Zaatar-Regular + GE SS Two","badge":"SA","year":"2026","status":"live","count":5,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/sdeem-box.jpg","cap":"01 // Luxury Gift Box & Foil"},{"src":"assets/branding/sdeem-store.jpg","cap":"02 // Boutique Showroom"},{"src":"assets/branding/sdeem-star.jpg","cap":"03 // Brushed Star Emblem"},{"src":"assets/branding/sdeem-embroid.jpg","cap":"04 // Embroidered Abaya Detail"},{"src":"assets/branding/sdeem-lookbook.jpg","cap":"05 // Editorial Lookbook"}],"raw":"{\"num\":\"02\",\"name\":\"SADIM | سديم\",\"yr\":\"2026\",\"desc\":\"Luxury Arabian & Emirati abaya fashion house blending timeless heritage with Midnight Violet, Soft Linen, delicate gold accents, and a signature split-star emblem.\",\"colors\":[\"#3B2A45\",\"#5B526B\",\"#EAE2D7\",\"#9F8154\",\"#4E5B5F\"],\"type\":\"Zaatar-Regular + GE SS Two\",\"gallery\":[{\"src\":\"assets/branding/sdeem-box.jpg\",\"caption\":\"01 // Luxury Gift Box & Foil\",\"orient\":\"wide\"},{\"src\":\"assets/branding/sdeem-store.jpg\",\"caption\":\"02 // Boutique Showroom\",\"orient\":\"wide\"},{\"src\":\"assets/branding/sdeem-star.jpg\",\"caption\":\"03 // Brushed Star Emblem\",\"orient\":\"square\"},{\"src\":\"assets/branding/sdeem-embroid.jpg\",\"caption\":\"04 // Embroidered Abaya Detail\",\"orient\":\"square\"},{\"src\":\"assets/branding/sdeem-lookbook.jpg\",\"caption\":\"05 // Editorial Lookbook\",\"orient\":\"wide\"}]}"},{"id":"br-tikka-arab-تكة-عرب","title":"TIKKA ARAB | تكة عرب","sub":"Custom Arabic Lettering + Cairo","badge":"TI","year":"2026","status":"live","count":5,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/tikka-pack.jpg","cap":"01 // Packaging Kit & Takeaway System"},{"src":"assets/branding/tikka-sign.jpg","cap":"02 // Illuminated Outdoor Lightbox Sign"},{"src":"assets/branding/tikka-system.jpg","cap":"03 // Primary Wordmark & Food Iconography"},{"src":"assets/branding/tikka-car.jpg","cap":"04 // Branded Delivery Fleet Wrap"},{"src":"assets/branding/tikka-polo.jpg","cap":"05 // Embroidered Staff Uniform Polo"}],"raw":"{\"num\":\"03\",\"name\":\"TIKKA ARAB | تكة عرب\",\"yr\":\"2026\",\"desc\":\"Bold Arabian grill & street-food restaurant identity built around a custom geometric Arabic wordmark, punchy crimson-and-gold palette, packaging system, custom food iconography stickers, delivery fleet wrap, illuminated signage, and embroidered staff uniforms.\",\"colors\":[\"#E01414\",\"#ECC874\",\"#1A1A1A\",\"#F4EEE0\"],\"type\":\"Custom Arabic Lettering + Cairo\",\"gallery\":[{\"src\":\"assets/branding/tikka-pack.jpg\",\"caption\":\"01 // Packaging Kit & Takeaway System\",\"orient\":\"wide\"},{\"src\":\"assets/branding/tikka-sign.jpg\",\"caption\":\"02 // Illuminated Outdoor Lightbox Sign\",\"orient\":\"wide\"},{\"src\":\"assets/branding/tikka-system.jpg\",\"caption\":\"03 // Primary Wordmark & Food Iconography\",\"orient\":\"wide\"},{\"src\":\"assets/branding/tikka-car.jpg\",\"caption\":\"04 // Branded Delivery Fleet Wrap\",\"orient\":\"wide\"},{\"src\":\"assets/branding/tikka-polo.jpg\",\"caption\":\"05 // Embroidered Staff Uniform Polo\",\"orient\":\"wide\"}]}"},{"id":"br-radiance-jewellery","title":"RADIANCE JEWELLERY","sub":"The Night Watch","badge":"RA","year":"2026","status":"live","count":5,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/rad-box.jpg","cap":"01 // Rigid Velvet Jewelry Box"},{"src":"assets/branding/rad-bag.jpg","cap":"02 // Burgundy Boutique Bag (Debossed)"},{"src":"assets/branding/rad-insta.jpg","cap":"05 // Instagram Profile (Full View)"},{"src":"assets/branding/rad-system.jpg","cap":"03 // Primary Lockup & Highlight Icons"},{"src":"assets/branding/rad-stationery.jpg","cap":"04 // Foil Card & Care Stationery"}],"raw":"{\"num\":\"04\",\"name\":\"RADIANCE JEWELLERY\",\"yr\":\"2026\",\"layout\":\"rad5\",\"desc\":\"Minimal luxury rebranding concept for Radiance Jewellery by Hakoura (Est. 1938). Built around a concentric diamond mark used as the signature brand pattern, refined serif typography (The Night Watch) referencing the letter E from the original 1938 sign, deep burgundy packaging, boutique stationery, and a cohesive Instagram identity.\",\"colors\":[\"#662838\",\"#915C6B\",\"#EFE9EB\",\"#FFFFFF\"],\"type\":\"The Night Watch\",\"gallery\":[{\"src\":\"assets/branding/rad-box.jpg\",\"caption\":\"01 // Rigid Velvet Jewelry Box\",\"orient\":\"wide\"},{\"src\":\"assets/branding/rad-bag.jpg\",\"caption\":\"02 // Burgundy Boutique Bag (Debossed)\",\"orient\":\"wide\"},{\"src\":\"assets/branding/rad-insta.jpg\",\"caption\":\"05 // Instagram Profile (Full View)\",\"orient\":\"tall\"},{\"src\":\"assets/branding/rad-system.jpg\",\"caption\":\"03 // Primary Lockup & Highlight Icons\",\"orient\":\"wide\"},{\"src\":\"assets/branding/rad-stationery.jpg\",\"caption\":\"04 // Foil Card & Care Stationery\",\"orient\":\"wide\"}]}"},{"id":"br-weblixity","title":"WEBLIXITY","sub":"Freedom","badge":"WE","year":"2026","status":"live","count":5,"tags":[],"url":"","github":"","images":[{"src":"assets/social/wb-cover.jpg","cap":"01 // Brand Hero & Identity Reveal"},{"src":"assets/social/wb-office.jpg","cap":"02 // Conference Room Signage"},{"src":"assets/social/wb-cards.jpg","cap":"03 // Business Cards & Envelope"},{"src":"assets/social/wb-system.jpg","cap":"04 // Primary Mark & Highlight Icons"},{"src":"assets/social/wb-mug.jpg","cap":"05 // Neon Brand Merchandise"}],"raw":"{\"num\":\"05\",\"name\":\"WEBLIXITY\",\"yr\":\"2026\",\"desc\":\"Digital agency & web experiences brand built to help businesses stand out online. Anchored on an organic geometric W mark, neon-lime & carbon charcoal palette, custom repeating pattern, Freedom typography, and bold physical touchpoints.\",\"colors\":[\"#80FF72\",\"#171717\",\"#FFFFFF\"],\"type\":\"Freedom\",\"gallery\":[{\"src\":\"assets/social/wb-cover.jpg\",\"caption\":\"01 // Brand Hero & Identity Reveal\",\"orient\":\"wide\"},{\"src\":\"assets/social/wb-office.jpg\",\"caption\":\"02 // Conference Room Signage\",\"orient\":\"wide\"},{\"src\":\"assets/social/wb-cards.jpg\",\"caption\":\"03 // Business Cards & Envelope\",\"orient\":\"wide\"},{\"src\":\"assets/social/wb-system.jpg\",\"caption\":\"04 // Primary Mark & Highlight Icons\",\"orient\":\"wide\"},{\"src\":\"assets/social/wb-mug.jpg\",\"caption\":\"05 // Neon Brand Merchandise\",\"orient\":\"wide\"}]}"},{"id":"br-yalla-يلا","title":"YALLA | يلا","sub":"Tajawal (Regular / Bold / ExtraBold)","badge":"YA","year":"2026","status":"live","count":6,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/yalla-br-1-icon-hero.jpg","cap":"01 // App Icon Hero & Gradient"},{"src":"assets/branding/yalla-br-2-lightbox.jpg","cap":"02 // Subway Tile Lightbox Campaign"},{"src":"assets/branding/yalla-br-3-studio.jpg","cap":"03 // Studio Framed Poster"},{"src":"assets/branding/yalla-br-4-ai-hand.jpg","cap":"04 // Yalla AI Companion Hero"},{"src":"assets/branding/yalla-br-5-petra.jpg","cap":"05 // Petra Outdoor Billboard"},{"src":"assets/branding/yalla-br-6-community.jpg","cap":"06 // Brand Merch & Event Kit"}],"raw":"{\"num\":\"06\",\"name\":\"YALLA | يلا\",\"yr\":\"2026\",\"desc\":\"Social events & AI trip-planning app identity tailored to personal tastes and real community discovery across Jordan. Built around a bold geometric Arabic mark, radiant sunset-to-ember palette, Tajawal typography, outdoor Petra campaign, and spatial poster mockups.\",\"colors\":[\"#D3302B\",\"#F65D3D\",\"#FFC965\",\"#0B0B0C\"],\"type\":\"Tajawal (Regular / Bold / ExtraBold)\",\"gallery\":[{\"src\":\"assets/branding/yalla-br-1-icon-hero.jpg\",\"caption\":\"01 // App Icon Hero & Gradient\",\"orient\":\"wide\"},{\"src\":\"assets/branding/yalla-br-2-lightbox.jpg\",\"caption\":\"02 // Subway Tile Lightbox Campaign\",\"orient\":\"wide\"},{\"src\":\"assets/branding/yalla-br-3-studio.jpg\",\"caption\":\"03 // Studio Framed Poster\",\"orient\":\"wide\"},{\"src\":\"assets/branding/yalla-br-4-ai-hand.jpg\",\"caption\":\"04 // Yalla AI Companion Hero\",\"orient\":\"wide\"},{\"src\":\"assets/branding/yalla-br-5-petra.jpg\",\"caption\":\"05 // Petra Outdoor Billboard\",\"orient\":\"wide\"},{\"src\":\"assets/branding/yalla-br-6-community.jpg\",\"caption\":\"06 // Brand Merch & Event Kit\",\"orient\":\"wide\"}]}"},{"id":"br-inwi-ai","title":"INWI AI","sub":"Arial Rounded MT Bold","badge":"IN","year":"2026","status":"live","count":3,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/inwi-hero.jpg","cap":"01 // 3D Glass Ribbon Hero Visual"},{"src":"assets/branding/inwi-stage.jpg","cap":"02 // Keynote Launch Auditorium"},{"src":"assets/branding/inwi-board.jpg","cap":"03 // Brand Identity & Color System"}],"raw":"{\"num\":\"07\",\"name\":\"INWI AI\",\"yr\":\"2026\",\"desc\":\"Human-centered AI builder identity (inwi.ai) crafted around fluid continuous-curve roundness, deep midnight violet, and electric lavender | turning natural prompts into full apps, schemas, and flows.\",\"colors\":[\"#7B2EFF\",\"#1A0B36\",\"#CFC4F0\",\"#FFFFFF\"],\"type\":\"Arial Rounded MT Bold\",\"gallery\":[{\"src\":\"assets/branding/inwi-hero.jpg\",\"caption\":\"01 // 3D Glass Ribbon Hero Visual\",\"orient\":\"wide\"},{\"src\":\"assets/branding/inwi-stage.jpg\",\"caption\":\"02 // Keynote Launch Auditorium\",\"orient\":\"wide\"},{\"src\":\"assets/branding/inwi-board.jpg\",\"caption\":\"03 // Brand Identity & Color System\",\"orient\":\"contain\"}]}"}],"logos":[{"id":"lg-nr","title":"NADER RIZQ","sub":"Personal Monogram","badge":"NA","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/asset-8-8.png","cap":"Asset 1"}],"raw":"{\"id\":\"nr\",\"name\":\"NADER RIZQ\",\"yr\":\"2026\",\"type\":\"Personal Monogram\",\"story\":\"Dual-discipline monogram uniting a geometric n-r ligature with an organic corner pebble anchor.\",\"cover\":\"assets/branding/asset-8-8.png\",\"versions\":[{\"label\":\"01 // Primary Monogram\",\"img\":\"assets/branding/asset-8-8.png\"}]}"},{"id":"lg-nisaq","title":"NISAQ | نِساق","sub":"Event & Marketing Identity","badge":"NI","year":"2026","status":"live","count":2,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-nisaq-icon.png","cap":"Asset 1"},{"src":"assets/logos/logo-nisaq-full.png","cap":"02 // Primary Arabic Lockup"}],"raw":"{\"id\":\"nisaq\",\"name\":\"NISAQ | نِساق\",\"yr\":\"2026\",\"type\":\"Event & Marketing Identity\",\"story\":\"Interlocking geometric Arabic mark with negative-space rounded square built for corporate stages and campaigns.\",\"cover\":\"assets/logos/logo-nisaq-icon.png\",\"versions\":[{\"label\":\"01 // Icon Mark (ن)\",\"img\":\"assets/logos/logo-nisaq-icon.png\"},{\"label\":\"02 // Primary Arabic Lockup\",\"img\":\"assets/logos/logo-nisaq-full.png\"}]}"},{"id":"lg-sdeem","title":"SADIM | سديم","sub":"Luxury Abaya House","badge":"SA","year":"2026","status":"live","count":3,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-sdeem-icon.png","cap":"Asset 1"},{"src":"assets/logos/logo-sdeem-ar.png","cap":"02 // Arabic Full Lockup"},{"src":"assets/logos/logo-sdeem-en.png","cap":"03 // English Signature"}],"raw":"{\"id\":\"sdeem\",\"name\":\"SADIM | سديم\",\"yr\":\"2026\",\"type\":\"Luxury Abaya House\",\"story\":\"Split-axis 8-point star emblem paired with classic calligraphic Arabic and fluid English wordmarks.\",\"cover\":\"assets/logos/logo-sdeem-icon.png\",\"versions\":[{\"label\":\"01 // Star Emblem\",\"img\":\"assets/logos/logo-sdeem-icon.png\"},{\"label\":\"02 // Arabic Full Lockup\",\"img\":\"assets/logos/logo-sdeem-ar.png\"},{\"label\":\"03 // English Signature\",\"img\":\"assets/logos/logo-sdeem-en.png\"}]}"},{"id":"lg-pocket-mouse","title":"POCKET MOUSE","sub":"Dot-Matrix Tech Mark","badge":"PO","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-pm.png","cap":"Asset 1"}],"raw":"{\"id\":\"pocket-mouse\",\"name\":\"POCKET MOUSE\",\"yr\":\"2026\",\"type\":\"Dot-Matrix Tech Mark\",\"story\":\"Minimalist circular dot-matrix icon echoing precision hardware and wireless Android-to-PC telemetry.\",\"cover\":\"assets/logos/logo-pm.png\",\"versions\":[{\"label\":\"01 // App Icon Mark\",\"img\":\"assets/logos/logo-pm.png\"}]}"},{"id":"lg-alnaeem","title":"ALNAEEM | النعيم","sub":"Coffee Brand Identity","badge":"AL","year":"2026","status":"live","count":4,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-g-a.svg","cap":"Asset 1"},{"src":"assets/logos/logo-g-e.svg","cap":"02 // English Badge (Dark)"},{"src":"assets/logos/logo-b-a.svg","cap":"03 // Arabic Badge (Light)"},{"src":"assets/logos/logo-b-e.svg","cap":"04 // English Badge (Light)"}],"raw":"{\"id\":\"alnaeem\",\"name\":\"ALNAEEM | النعيم\",\"yr\":\"2026\",\"type\":\"Coffee Brand Identity\",\"story\":\"Hand-drawn coffee bean emblem framed in bilingual Arabic & English badge lockups.\",\"cover\":\"assets/logos/logo-g-a.svg\",\"monoBadge\":true,\"versions\":[{\"label\":\"01 // Arabic Badge (Dark)\",\"img\":\"assets/logos/logo-g-a.svg\",\"monoBadge\":true},{\"label\":\"02 // English Badge (Dark)\",\"img\":\"assets/logos/logo-g-e.svg\",\"monoBadge\":true},{\"label\":\"03 // Arabic Badge (Light)\",\"img\":\"assets/logos/logo-b-a.svg\",\"monoBadge\":true},{\"label\":\"04 // English Badge (Light)\",\"img\":\"assets/logos/logo-b-e.svg\",\"monoBadge\":true}]}"},{"id":"lg-tikka-arab","title":"TIKKA ARAB | تكة عرب","sub":"Restaurant Wordmark","badge":"TI","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-tikka.png","cap":"Asset 1"}],"raw":"{\"id\":\"tikka-arab\",\"name\":\"TIKKA ARAB | تكة عرب\",\"yr\":\"2026\",\"type\":\"Restaurant Wordmark\",\"story\":\"Bold stacked geometric Arabic typography engineered for grill signage and vibrant packaging.\",\"cover\":\"assets/logos/logo-tikka.png\",\"versions\":[{\"label\":\"01 // Primary Arabic Mark\",\"img\":\"assets/logos/logo-tikka.png\"}]}"},{"id":"lg-jamra-jameed","title":"JAMRA & JAMEED | جمرة وجميد","sub":"Restaurant Wordmark","badge":"JA","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-jamra.png","cap":"Asset 1"}],"raw":"{\"id\":\"jamra-jameed\",\"name\":\"JAMRA & JAMEED | جمرة وجميد\",\"yr\":\"2026\",\"type\":\"Restaurant Wordmark\",\"story\":\"Warm modernist Kufic-inspired logotype balancing heritage culinary character with crisp geometry.\",\"cover\":\"assets/logos/logo-jamra.png\",\"versions\":[{\"label\":\"01 // Primary Wordmark\",\"img\":\"assets/logos/logo-jamra.png\"}]}"},{"id":"lg-shaffaf","title":"SHAFFAF | شفاف","sub":"Bilingual Brand Mark","badge":"SH","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-shaffaf.png","cap":"Asset 1"}],"raw":"{\"id\":\"shaffaf\",\"name\":\"SHAFFAF | شفاف\",\"yr\":\"2026\",\"type\":\"Bilingual Brand Mark\",\"story\":\"Symmetrical Arabic-English lockup expressing clarity, balance, and contemporary trust.\",\"cover\":\"assets/logos/logo-shaffaf.png\",\"versions\":[{\"label\":\"01 // Bilingual Primary Lockup\",\"img\":\"assets/logos/logo-shaffaf.png\"}]}"},{"id":"lg-mawhiba","title":"MAWHIBA | موهبة","sub":"Emblem Mark","badge":"MA","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-mawhiba.png","cap":"Asset 1"}],"raw":"{\"id\":\"mawhiba\",\"name\":\"MAWHIBA | موهبة\",\"yr\":\"2026\",\"type\":\"Emblem Mark\",\"story\":\"Fluid four-point star emblem capturing creative spark, talent, and upward momentum.\",\"cover\":\"assets/logos/logo-mawhiba.png\",\"versions\":[{\"label\":\"01 // Star Emblem\",\"img\":\"assets/logos/logo-mawhiba.png\"}]}"},{"id":"lg-gdg-just","title":"GDG JUST","sub":"Tech Community Mark","badge":"GD","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-gdg.png","cap":"Asset 1"}],"raw":"{\"id\":\"gdg-just\",\"name\":\"GDG JUST\",\"yr\":\"2026\",\"type\":\"Tech Community Mark\",\"story\":\"Circular developer bracket badge crafted for Google Developer Group events at JUST.\",\"cover\":\"assets/logos/logo-gdg.png\",\"versions\":[{\"label\":\"01 // Community Emblem\",\"img\":\"assets/logos/logo-gdg.png\"}]}"},{"id":"lg-yalla","title":"YALLA | يلا","sub":"Events & Social App Mark","badge":"YA","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-yelo.png","cap":"Asset 1"}],"raw":"{\"id\":\"yalla\",\"name\":\"YALLA | يلا\",\"yr\":\"2026\",\"type\":\"Events & Social App Mark\",\"story\":\"Chunky dimensional geometric Arabic letterform built for bold digital & print presence.\",\"cover\":\"assets/logos/logo-yelo.png\",\"versions\":[{\"label\":\"01 // Primary Wordmark\",\"img\":\"assets/logos/logo-yelo.png\"}]}"},{"id":"lg-weblixity","title":"WEBLIXITY","sub":"Web Studio Mark","badge":"WE","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-weblixity.png","cap":"Asset 1"}],"raw":"{\"id\":\"weblixity\",\"name\":\"WEBLIXITY\",\"yr\":\"2026\",\"type\":\"Web Studio Mark\",\"story\":\"Fluid organic W monogram expressing dynamic motion, connectivity, and modern web craft.\",\"cover\":\"assets/logos/logo-weblixity.png\",\"versions\":[{\"label\":\"01 // Primary Icon Mark\",\"img\":\"assets/logos/logo-weblixity.png\"}]}"},{"id":"lg-rhythm","title":"RHYTHM","sub":"Media Player Mark","badge":"RH","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-rhythm.png","cap":"Asset 1"}],"raw":"{\"id\":\"rhythm\",\"name\":\"RHYTHM\",\"yr\":\"2026\",\"type\":\"Media Player Mark\",\"story\":\"Layered organic soundwave rings visualizing continuous audio flow and harmonic rhythm.\",\"cover\":\"assets/logos/logo-rhythm.png\",\"versions\":[{\"label\":\"01 // Soundwave Emblem\",\"img\":\"assets/logos/logo-rhythm.png\"}]}"},{"id":"lg-nateq","title":"NATEQ | ناطق","sub":"Voice & Audio Identity","badge":"NA","year":"2026","status":"live","count":2,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-nateq-icon.png","cap":"Asset 1"},{"src":"assets/logos/logo-nateq-full.png","cap":"02 // Primary Arabic Wordmark"}],"raw":"{\"id\":\"nateq\",\"name\":\"NATEQ | ناطق\",\"yr\":\"2026\",\"type\":\"Voice & Audio Identity\",\"story\":\"Geometric Arabic wordmark paired with a rounded sound-bar icon built for clarity and voice tech.\",\"cover\":\"assets/logos/logo-nateq-icon.png\",\"versions\":[{\"label\":\"01 // Standalone Icon\",\"img\":\"assets/logos/logo-nateq-icon.png\"},{\"label\":\"02 // Primary Arabic Wordmark\",\"img\":\"assets/logos/logo-nateq-full.png\"}]}"},{"id":"lg-jpc","title":"JPC","sub":"Tech Community Mark","badge":"JP","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/asset-1.svg","cap":"Asset 1"}],"raw":"{\"id\":\"jpc\",\"name\":\"JPC\",\"yr\":\"2026\",\"type\":\"Tech Community Mark\",\"story\":\"Binary code-inspired geometric monogram representing programming precision and developer culture.\",\"cover\":\"assets/logos/asset-1.svg\",\"versions\":[{\"label\":\"01 // Primary Tech Lockup\",\"img\":\"assets/logos/asset-1.svg\"}]}"},{"id":"lg-inwi","title":"INWI","sub":"AI Builder Wordmark","badge":"IN","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-1212.png","cap":"Asset 1"}],"raw":"{\"id\":\"inwi\",\"name\":\"INWI\",\"yr\":\"2026\",\"type\":\"AI Builder Wordmark\",\"story\":\"Continuous-curve rounded monogram designed for INWI (inwi.ai), expressing human-friendly AI creation.\",\"cover\":\"assets/logos/logo-1212.png\",\"versions\":[{\"label\":\"01 // Primary Wordmark\",\"img\":\"assets/logos/logo-1212.png\"}]}"},{"id":"lg-freud-dental","title":"FREUD DENTAL","sub":"Clinic Identity","badge":"FR","year":"2026","status":"live","count":2,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/asset-2.svg","cap":"Asset 1"},{"src":"assets/logos/asset-3.svg","cap":"02 // Full Horizontal Lockup"}],"raw":"{\"id\":\"freud-dental\",\"name\":\"FREUD DENTAL\",\"yr\":\"2026\",\"type\":\"Clinic Identity\",\"story\":\"Sculptural minimalist tooth emblem paired with soft sparkle accents and full clinic lockup.\",\"cover\":\"assets/logos/asset-2.svg\",\"versions\":[{\"label\":\"01 // Icon Mark\",\"img\":\"assets/logos/asset-2.svg\"},{\"label\":\"02 // Full Horizontal Lockup\",\"img\":\"assets/logos/asset-3.svg\"}]}"},{"id":"lg-clarity","title":"CLARITY","sub":"Minimalist Emblem","badge":"CL","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-clarity.png","cap":"Asset 1"}],"raw":"{\"id\":\"clarity\",\"name\":\"CLARITY\",\"yr\":\"2026\",\"type\":\"Minimalist Emblem\",\"story\":\"Soft-gradient four-point optical aperture balancing precision geometry with serene simplicity.\",\"cover\":\"assets/logos/logo-clarity.png\",\"versions\":[{\"label\":\"01 // Optical Aperture Mark\",\"img\":\"assets/logos/logo-clarity.png\"}]}"},{"id":"lg-700hp","title":"700 HORSE POWER","sub":"Automotive Emblem","badge":"70","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-700hp.png","cap":"Asset 1"}],"raw":"{\"id\":\"700hp\",\"name\":\"700 HORSE POWER\",\"yr\":\"2026\",\"type\":\"Automotive Emblem\",\"story\":\"High-energy rearing stallion crest paired with bold stencil numerals and condensed lettering.\",\"cover\":\"assets/logos/logo-700hp.png\",\"versions\":[{\"label\":\"01 // Full Crest Lockup\",\"img\":\"assets/logos/logo-700hp.png\"}]}"},{"id":"lg-radiance","title":"RADIANCE","sub":"Luxury Jewellery Rebrand","badge":"RA","year":"2026","status":"live","count":3,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-rad-icon.png","cap":"Asset 1"},{"src":"assets/logos/logo-rad-word.png","cap":"02 // Primary Wordmark"},{"src":"assets/logos/logo-rad-full.png","cap":"03 // Full Stacked Lockup"}],"raw":"{\"id\":\"radiance\",\"name\":\"RADIANCE\",\"yr\":\"2026\",\"type\":\"Luxury Jewellery Rebrand\",\"story\":\"Concentric diamond monogram & 1938-inspired serif wordmark for Radiance Jewellery by Hakoura.\",\"cover\":\"assets/logos/logo-rad-icon.png\",\"versions\":[{\"label\":\"01 // Diamond Icon Mark\",\"img\":\"assets/logos/logo-rad-icon.png\"},{\"label\":\"02 // Primary Wordmark\",\"img\":\"assets/logos/logo-rad-word.png\"},{\"label\":\"03 // Full Stacked Lockup\",\"img\":\"assets/logos/logo-rad-full.png\"}]}"}],"posters":[{"id":"po-starry-eye-van-gogh","title":"STARRY EYE | VAN GOGH","sub":"Editorial Art Poster • Designed by Nader","badge":"ST","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/posters/poster-1-starry.jpg","cap":"01 // DIGITAL COLLAGE"}],"raw":"{\"tag\":\"01 // DIGITAL COLLAGE\",\"title\":\"STARRY EYE | VAN GOGH\",\"spec\":\"Editorial Art Poster • Designed by Nader\",\"img\":\"assets/posters/poster-1-starry.jpg\",\"dark\":true}"},{"id":"po-don-t-overthink-it","title":"DON'T OVERTHINK IT","sub":"Concept Poster • Don't Overthink It","badge":"DO","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/posters/poster-2-orbit.jpg","cap":"02 // ARABIC TYPOGRAPHY"}],"raw":"{\"tag\":\"02 // ARABIC TYPOGRAPHY\",\"title\":\"DON'T OVERTHINK IT\",\"spec\":\"Concept Poster • Don't Overthink It\",\"img\":\"assets/posters/poster-2-orbit.jpg\",\"dark\":true}"},{"id":"po-who-you-re","title":"WHO YOU'RE","sub":"Narrative Poster • Does He Still Know Who You're","badge":"WH","year":"2026","status":"live","count":1,"tags":[],"url":"","github":"","images":[{"src":"assets/posters/poster-3-whoyoure.jpg","cap":"03 // ATMOSPHERIC ART"}],"raw":"{\"tag\":\"03 // ATMOSPHERIC ART\",\"title\":\"WHO YOU'RE\",\"spec\":\"Narrative Poster • Does He Still Know Who You're\",\"img\":\"assets/posters/poster-3-whoyoure.jpg\",\"dark\":true}"}],"social":[{"id":"so-car_nisaq","title":"NISAQ","sub":"NISAQ | نِساق // 4 ARABIC CAMPAIGN POSTS","badge":"NI","year":"2026","status":"live","count":4,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/nisaq-post-1.jpg","cap":"نصنع اللحظات"},{"src":"assets/branding/nisaq-post-2.jpg","cap":"حضور يفرض نفسه"},{"src":"assets/branding/nisaq-post-3.jpg","cap":"إصدار التغليف الخاص"},{"src":"assets/branding/nisaq-post-4.jpg","cap":"حضور استثنائي بالمعارض"}],"raw":"{\"id\":\"car_nisaq\",\"type\":\"NISAQ | نِساق // 4 ARABIC CAMPAIGN POSTS\",\"slides\":[{\"num\":\"01 / 04\",\"title\":\"نصنع اللحظات\",\"sub\":\"هوية العلامة وتصميم الفعاليات • Carbon & Lime\",\"img\":\"assets/branding/nisaq-post-1.jpg\",\"dark\":true},{\"num\":\"02 / 04\",\"title\":\"حضور يفرض نفسه\",\"sub\":\"نظام الهوية البصرية • Yellow Green Grid\",\"img\":\"assets/branding/nisaq-post-2.jpg\",\"dark\":false},{\"num\":\"03 / 04\",\"title\":\"إصدار التغليف الخاص\",\"sub\":\"تجربة كبار الشخصيات • Print & Foil Direction\",\"img\":\"assets/branding/nisaq-post-3.jpg\",\"dark\":true},{\"num\":\"04 / 04\",\"title\":\"حضور استثنائي بالمعارض\",\"sub\":\"تصميم مساحات // 2026 • Exhibition Booth\",\"img\":\"assets/branding/nisaq-post-4.jpg\",\"dark\":true}]}"},{"id":"so-car_pm","title":"PM","sub":"POCKET MOUSE // CAMPAIGN 4:5","badge":"PM","year":"2026","status":"live","count":3,"tags":[],"url":"","github":"","images":[{"src":"assets/social/pm-soc-1.jpg","cap":"TRACKPAD."},{"src":"assets/social/pm-soc-2.jpg","cap":"02 / WIRELESS."},{"src":"assets/social/pm-soc-3.jpg","cap":"POCKETMOUSE.APP"}],"raw":"{\"id\":\"car_pm\",\"type\":\"POCKET MOUSE // CAMPAIGN 4:5\",\"slides\":[{\"num\":\"01 / 03\",\"title\":\"TRACKPAD.\",\"sub\":\"Your Phone. Your Control.\",\"img\":\"assets/social/pm-soc-1.jpg\",\"dark\":true},{\"num\":\"02 / 03\",\"title\":\"02 / WIRELESS.\",\"sub\":\"Pocket Mouse Windows Companion\",\"img\":\"assets/social/pm-soc-2.jpg\",\"dark\":true},{\"num\":\"03 / 03\",\"title\":\"POCKETMOUSE.APP\",\"sub\":\"Instagram Grid & Brand Presence\",\"img\":\"assets/social/pm-soc-3.jpg\",\"dark\":true}]}"},{"id":"so-car_radiance","title":"RADIANCE","sub":"RADIANCE // 9-POST FEED CAMPAIGN","badge":"RA","year":"2026","status":"live","count":9,"tags":[],"url":"","github":"","images":[{"src":"assets/branding/rad-post-1.jpg","cap":"RADIATE YOUR LEGACY"},{"src":"assets/branding/rad-post-2.jpg","cap":"RADIANCE BY HAKOURA"},{"src":"assets/branding/rad-post-3.jpg","cap":"UNIQUENESS CRAFTED TO LAST"},{"src":"assets/branding/rad-post-4.jpg","cap":"STERLING PAVÉ RINGS"},{"src":"assets/branding/rad-post-5.jpg","cap":"HERITAGE SINCE 1938"},{"src":"assets/branding/rad-post-6.jpg","cap":"EMERALD & GOLD STACK"},{"src":"assets/branding/rad-post-7.jpg","cap":"PEARL KNOT EARRINGS"},{"src":"assets/branding/rad-post-8.jpg","cap":"LAYERED CHAIN EDIT"},{"src":"assets/branding/rad-post-9.jpg","cap":"MEDALLION NECKLACE"}],"raw":"{\"id\":\"car_radiance\",\"type\":\"RADIANCE // 9-POST FEED CAMPAIGN\",\"slides\":[{\"num\":\"01 / 09\",\"title\":\"RADIATE YOUR LEGACY\",\"sub\":\"Editorial Campaign | Burgundy\",\"img\":\"assets/branding/rad-post-1.jpg\",\"dark\":true},{\"num\":\"02 / 09\",\"title\":\"RADIANCE BY HAKOURA\",\"sub\":\"Signature Wordmark Feature\",\"img\":\"assets/branding/rad-post-2.jpg\",\"dark\":true},{\"num\":\"03 / 09\",\"title\":\"UNIQUENESS CRAFTED TO LAST\",\"sub\":\"Statement Hand Jewelry\",\"img\":\"assets/branding/rad-post-3.jpg\",\"dark\":true},{\"num\":\"04 / 09\",\"title\":\"STERLING PAVÉ RINGS\",\"sub\":\"Macro Stone Detail\",\"img\":\"assets/branding/rad-post-4.jpg\",\"dark\":true},{\"num\":\"05 / 09\",\"title\":\"HERITAGE SINCE 1938\",\"sub\":\"Original Ghattas & Hakoura Sign\",\"img\":\"assets/branding/rad-post-5.jpg\",\"dark\":true},{\"num\":\"06 / 09\",\"title\":\"EMERALD & GOLD STACK\",\"sub\":\"Curated Handwear Look\",\"img\":\"assets/branding/rad-post-6.jpg\",\"dark\":true},{\"num\":\"07 / 09\",\"title\":\"PEARL KNOT EARRINGS\",\"sub\":\"Sculptural Pearl Drop\",\"img\":\"assets/branding/rad-post-7.jpg\",\"dark\":true},{\"num\":\"08 / 09\",\"title\":\"LAYERED CHAIN EDIT\",\"sub\":\"Minimal Pearl Backdrop\",\"img\":\"assets/branding/rad-post-8.jpg\",\"dark\":true},{\"num\":\"09 / 09\",\"title\":\"MEDALLION NECKLACE\",\"sub\":\"Dual-Chain Gold Statement\",\"img\":\"assets/branding/rad-post-9.jpg\",\"dark\":true}]}"},{"id":"so-car_weblixity","title":"WEBLIXITY","sub":"WEBLIXITY // 8-POST FEED CAMPAIGN","badge":"WE","year":"2026","status":"live","count":8,"tags":[],"url":"","github":"","images":[{"src":"assets/social/wb-post-1.jpg","cap":"WEBLIXITY LAUNCH"},{"src":"assets/social/wb-post-2.jpg","cap":"موقعك هو منصتك للعالم"},{"src":"assets/social/wb-post-3.jpg","cap":"التميّز يبدأ من موقع يشبهك"},{"src":"assets/social/wb-post-4.jpg","cap":"TOP ONE STORE"},{"src":"assets/social/wb-post-5.jpg","cap":"SHAWARMA 7 WEB"},{"src":"assets/social/wb-post-6.jpg","cap":"YALLA LAUNCH PAGE"},{"src":"assets/social/wb-post-7.jpg","cap":"RAMADAN KAREEM"},{"src":"assets/social/wb-post-8.jpg","cap":"EID MUBARAK"}],"raw":"{\"id\":\"car_weblixity\",\"type\":\"WEBLIXITY // 8-POST FEED CAMPAIGN\",\"slides\":[{\"num\":\"01 / 08\",\"title\":\"WEBLIXITY LAUNCH\",\"sub\":\"Brand Wordmark & Laptop Hero\",\"img\":\"assets/social/wb-post-1.jpg\",\"dark\":true},{\"num\":\"02 / 08\",\"title\":\"موقعك هو منصتك للعالم\",\"sub\":\"Arabic Brand Statement\",\"img\":\"assets/social/wb-post-2.jpg\",\"dark\":true},{\"num\":\"03 / 08\",\"title\":\"التميّز يبدأ من موقع يشبهك\",\"sub\":\"Editorial Web Messaging\",\"img\":\"assets/social/wb-post-3.jpg\",\"dark\":true},{\"num\":\"04 / 08\",\"title\":\"TOP ONE STORE\",\"sub\":\"E-Commerce Website Showcase\",\"img\":\"assets/social/wb-post-4.jpg\",\"dark\":true},{\"num\":\"05 / 08\",\"title\":\"SHAWARMA 7 WEB\",\"sub\":\"Desktop + Mobile Showcase\",\"img\":\"assets/social/wb-post-5.jpg\",\"dark\":true},{\"num\":\"06 / 08\",\"title\":\"YALLA LAUNCH PAGE\",\"sub\":\"Mobile Pre-Launch Concept\",\"img\":\"assets/social/wb-post-6.jpg\",\"dark\":true},{\"num\":\"07 / 08\",\"title\":\"RAMADAN KAREEM\",\"sub\":\"Seasonal Brand Greeting\",\"img\":\"assets/social/wb-post-7.jpg\",\"dark\":true},{\"num\":\"08 / 08\",\"title\":\"EID MUBARAK\",\"sub\":\"Seasonal Neon Dome Visual\",\"img\":\"assets/social/wb-post-8.jpg\",\"dark\":true}]}"}],"uiux":[{"id":"du-palpet-ui","title":"PALPET","sub":"MOBILE-ONLY // 8 CURATED SCREENS • PET CARE ECOSYSTEM","badge":"PA","year":"2026","status":"live","count":8,"tags":[],"url":"","github":"","images":[{"src":"assets/ui/palpet-1-onboard.jpg","cap":"01 // ONBOARDING"},{"src":"assets/ui/palpet-2-home.jpg","cap":"02 // HOME"},{"src":"assets/ui/palpet-3-adopt.jpg","cap":"03 // ADOPT GRID"},{"src":"assets/ui/palpet-4-detail.jpg","cap":"04 // PET DETAIL"},{"src":"assets/ui/palpet-5-lost.jpg","cap":"05 // LOST & FOUND"},{"src":"assets/ui/palpet-6-clinics.jpg","cap":"06 // VET CLINICS"},{"src":"assets/ui/palpet-7-booking.jpg","cap":"07 // BOOKING"},{"src":"assets/ui/palpet-8-profile.jpg","cap":"08 // PROFILE"}],"raw":"{\"id\":\"palpet-ui\",\"title\":\"PALPET\",\"mode\":\"mobile\",\"tag\":\"MOBILE-ONLY // 8 CURATED SCREENS • PET CARE ECOSYSTEM\",\"screens\":[{\"tag\":\"01 // ONBOARDING\",\"mobTitle\":\"Adopt, don't shop\",\"mobImg\":\"assets/ui/palpet-1-onboard.jpg\"},{\"tag\":\"02 // HOME\",\"mobTitle\":\"Who needs you today?\",\"mobImg\":\"assets/ui/palpet-2-home.jpg\"},{\"tag\":\"03 // ADOPT GRID\",\"mobTitle\":\"Meet your new pal\",\"mobImg\":\"assets/ui/palpet-3-adopt.jpg\"},{\"tag\":\"04 // PET DETAIL\",\"mobTitle\":\"Mix • Request to adopt\",\"mobImg\":\"assets/ui/palpet-4-detail.jpg\"},{\"tag\":\"05 // LOST & FOUND\",\"mobTitle\":\"Help Lily get home\",\"mobImg\":\"assets/ui/palpet-5-lost.jpg\"},{\"tag\":\"06 // VET CLINICS\",\"mobTitle\":\"Care Clinic & Ika Vet\",\"mobImg\":\"assets/ui/palpet-6-clinics.jpg\"},{\"tag\":\"07 // BOOKING\",\"mobTitle\":\"Book a stay • Pals Shelter\",\"mobImg\":\"assets/ui/palpet-7-booking.jpg\"},{\"tag\":\"08 // PROFILE\",\"mobTitle\":\"Stats, Bookings & Posts\",\"mobImg\":\"assets/ui/palpet-8-profile.jpg\"}]}"},{"id":"du-yalla-ui","title":"YALLA | يلا","sub":"MOBILE-ONLY // 9 SCREENS • DARK ARABIC SOCIAL APP","badge":"YA","year":"2026","status":"live","count":10,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-yelo.png","cap":"MOBILE-ONLY // 9 SCREENS • DARK ARABIC SOCIAL APP"},{"src":"assets/ui/yalla-ui-1-welcome.jpg","cap":"01 // WELCOME"},{"src":"assets/ui/yalla-ui-2-signin.jpg","cap":"02 // SIGN IN"},{"src":"assets/ui/yalla-ui-3-events.jpg","cap":"03 // EVENTS"},{"src":"assets/ui/yalla-ui-4-friends.jpg","cap":"04 // FRIENDS"},{"src":"assets/ui/yalla-ui-5-discover.jpg","cap":"05 // DISCOVER"},{"src":"assets/ui/yalla-ui-6-planner.jpg","cap":"06 // AI PLANNER"},{"src":"assets/ui/yalla-ui-7-rewards.jpg","cap":"07 // REWARDS"},{"src":"assets/ui/yalla-ui-8-messages.jpg","cap":"08 // MESSAGES"},{"src":"assets/ui/yalla-ui-9-profile.jpg","cap":"09 // PROFILE"}],"raw":"{\"id\":\"yalla-ui\",\"title\":\"YALLA | يلا\",\"logo\":\"assets/logos/logo-yelo.png\",\"mode\":\"mobile\",\"tag\":\"MOBILE-ONLY // 9 SCREENS • DARK ARABIC SOCIAL APP\",\"screens\":[{\"tag\":\"01 // WELCOME\",\"mobTitle\":\"ابدأ رحلتك مع يلا\",\"mobImg\":\"assets/ui/yalla-ui-1-welcome.jpg\"},{\"tag\":\"02 // SIGN IN\",\"mobTitle\":\"تسجيل الدخول\",\"mobImg\":\"assets/ui/yalla-ui-2-signin.jpg\"},{\"tag\":\"03 // EVENTS\",\"mobTitle\":\"الفعاليات • Feed\",\"mobImg\":\"assets/ui/yalla-ui-3-events.jpg\"},{\"tag\":\"04 // FRIENDS\",\"mobTitle\":\"الأصدقاء والقصص\",\"mobImg\":\"assets/ui/yalla-ui-4-friends.jpg\"},{\"tag\":\"05 // DISCOVER\",\"mobTitle\":\"إكتشف • Grid\",\"mobImg\":\"assets/ui/yalla-ui-5-discover.jpg\"},{\"tag\":\"06 // AI PLANNER\",\"mobTitle\":\"المخطط الذكي\",\"mobImg\":\"assets/ui/yalla-ui-6-planner.jpg\"},{\"tag\":\"07 // REWARDS\",\"mobTitle\":\"متجر النقاط\",\"mobImg\":\"assets/ui/yalla-ui-7-rewards.jpg\"},{\"tag\":\"08 // MESSAGES\",\"mobTitle\":\"الرسائل والمحادثات\",\"mobImg\":\"assets/ui/yalla-ui-8-messages.jpg\"},{\"tag\":\"09 // PROFILE\",\"mobTitle\":\"الملف الشخصي\",\"mobImg\":\"assets/ui/yalla-ui-9-profile.jpg\"}]}"},{"id":"du-pm-dual-ui","title":"POCKET MOUSE | DUAL ECOSYSTEM","sub":"DUAL // 3 DESKTOP + 7 MOBILE SCREENS","badge":"PO","year":"2026","status":"live","count":11,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-pm.png","cap":"DUAL // 3 DESKTOP + 7 MOBILE SCREENS"},{"src":"assets/ui/pm-dsk-1.jpg","cap":"01 // DASHBOARD"},{"src":"assets/ui/pm-dsk-2.jpg","cap":"02 // DEVICES"},{"src":"assets/ui/pm-dsk-3.jpg","cap":"03 // SETTINGS"},{"src":"assets/ui/pm-mob-track.jpg","cap":"01 // TRACKPAD"},{"src":"assets/ui/pm-mob-nav.jpg","cap":"02 // NAVIGATION"},{"src":"assets/ui/pm-mob-play.jpg","cap":"03 // PLAYBACK"},{"src":"assets/ui/pm-mob-kb.jpg","cap":"04 // KEYBOARD"},{"src":"assets/ui/pm-mob-vol.jpg","cap":"05 // VOLUME"},{"src":"assets/ui/pm-mob-sens.jpg","cap":"06 // SENSITIVITY"},{"src":"assets/ui/pm-mob-set.jpg","cap":"07 // SETTINGS"}],"raw":"{\"id\":\"pm-dual-ui\",\"title\":\"POCKET MOUSE | DUAL ECOSYSTEM\",\"logo\":\"assets/logos/logo-pm.png\",\"mode\":\"dual\",\"tag\":\"DUAL // 3 DESKTOP + 7 MOBILE SCREENS\",\"deskScreens\":[{\"tag\":\"01 // DASHBOARD\",\"title\":\"SERVER DASHBOARD\",\"img\":\"assets/ui/pm-dsk-1.jpg\"},{\"tag\":\"02 // DEVICES\",\"title\":\"CONNECTED DEVICES\",\"img\":\"assets/ui/pm-dsk-2.jpg\"},{\"tag\":\"03 // SETTINGS\",\"title\":\"TRANSPORT SETTINGS\",\"img\":\"assets/ui/pm-dsk-3.jpg\"}],\"mobScreens\":[{\"tag\":\"01 // TRACKPAD\",\"title\":\"Trackpad\",\"img\":\"assets/ui/pm-mob-track.jpg\"},{\"tag\":\"02 // NAVIGATION\",\"title\":\"Navigation\",\"img\":\"assets/ui/pm-mob-nav.jpg\"},{\"tag\":\"03 // PLAYBACK\",\"title\":\"Playback\",\"img\":\"assets/ui/pm-mob-play.jpg\"},{\"tag\":\"04 // KEYBOARD\",\"title\":\"Keyboard\",\"img\":\"assets/ui/pm-mob-kb.jpg\"},{\"tag\":\"05 // VOLUME\",\"title\":\"Volume\",\"img\":\"assets/ui/pm-mob-vol.jpg\"},{\"tag\":\"06 // SENSITIVITY\",\"title\":\"Sensitivity\",\"img\":\"assets/ui/pm-mob-sens.jpg\"},{\"tag\":\"07 // SETTINGS\",\"title\":\"Settings\",\"img\":\"assets/ui/pm-mob-set.jpg\"}]}"},{"id":"du-geopoly-ui","title":"GEOPOLY | جيوبولي","sub":"MOBILE-ONLY // 8 SCREENS • NEO-BRUTALIST RTL","badge":"GE","year":"2026","status":"live","count":8,"tags":[],"url":"","github":"","images":[{"src":"assets/ui/geo-ui-1-home.jpg","cap":"01 // HOME"},{"src":"assets/ui/geo-ui-2-pin.jpg","cap":"02 // PIN COUNTRY"},{"src":"assets/ui/geo-ui-3-connect.jpg","cap":"03 // CONNECT"},{"src":"assets/ui/geo-ui-4-shape.jpg","cap":"04 // SHAPE"},{"src":"assets/ui/geo-ui-5-flag.jpg","cap":"05 // FLAG"},{"src":"assets/ui/geo-ui-6-atlas.jpg","cap":"06 // ATLAS"},{"src":"assets/ui/geo-ui-7-shop.jpg","cap":"07 // SHOP"},{"src":"assets/ui/geo-ui-8-badges.jpg","cap":"08 // BADGES"}],"raw":"{\"id\":\"geopoly-ui\",\"title\":\"GEOPOLY | جيوبولي\",\"mode\":\"mobile\",\"tag\":\"MOBILE-ONLY // 8 SCREENS • NEO-BRUTALIST RTL\",\"screens\":[{\"tag\":\"01 // HOME\",\"mobTitle\":\"الرئيسية • Modes\",\"mobImg\":\"assets/ui/geo-ui-1-home.jpg\"},{\"tag\":\"02 // PIN COUNTRY\",\"mobTitle\":\"حدد الدولة • Map\",\"mobImg\":\"assets/ui/geo-ui-2-pin.jpg\"},{\"tag\":\"03 // CONNECT\",\"mobTitle\":\"اربط الدول • Path\",\"mobImg\":\"assets/ui/geo-ui-3-connect.jpg\"},{\"tag\":\"04 // SHAPE\",\"mobTitle\":\"شكل الدولة • Outline\",\"mobImg\":\"assets/ui/geo-ui-4-shape.jpg\"},{\"tag\":\"05 // FLAG\",\"mobTitle\":\"علم أي دولة • Quiz\",\"mobImg\":\"assets/ui/geo-ui-5-flag.jpg\"},{\"tag\":\"06 // ATLAS\",\"mobTitle\":\"أطلس الدول • 196\",\"mobImg\":\"assets/ui/geo-ui-6-atlas.jpg\"},{\"tag\":\"07 // SHOP\",\"mobTitle\":\"المتجر والملف • Store\",\"mobImg\":\"assets/ui/geo-ui-7-shop.jpg\"},{\"tag\":\"08 // BADGES\",\"mobTitle\":\"التحديات والأوسمة\",\"mobImg\":\"assets/ui/geo-ui-8-badges.jpg\"}]}"},{"id":"du-inwi-ui","title":"INWI | AI BUILDER","sub":"DESKTOP-ONLY // 9 CHATBOT + 4 LANDING PAGE","badge":"IN","year":"2026","status":"live","count":14,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-1212.png","cap":"DESKTOP-ONLY // 9 CHATBOT + 4 LANDING PAGE"},{"src":"assets/ui/inwi-ui-1.jpg","cap":"01 // LET'S BUILD"},{"src":"assets/ui/inwi-ui-2.jpg","cap":"02 // PREVIEW"},{"src":"assets/ui/inwi-ui-3.jpg","cap":"03 // SCHEMA"},{"src":"assets/ui/inwi-ui-4.jpg","cap":"04 // PROCESS FLOW"},{"src":"assets/ui/inwi-ui-5.jpg","cap":"05 // LIVE UI"},{"src":"assets/ui/inwi-ui-6.jpg","cap":"06 // FULL PREVIEW"},{"src":"assets/ui/inwi-ui-7.jpg","cap":"07 // FULL SCHEMA"},{"src":"assets/ui/inwi-ui-8.jpg","cap":"08 // FULL FLOW"},{"src":"assets/ui/inwi-ui-9.jpg","cap":"09 // FULL UI"},{"src":"assets/ui/inwi-lp-1-hero.jpg","cap":"01 // HERO"},{"src":"assets/ui/inwi-lp-2-platform.jpg","cap":"02 // PLATFORM"},{"src":"assets/ui/inwi-lp-3-outcomes.jpg","cap":"03 // OUTCOMES"},{"src":"assets/ui/inwi-lp-4-pricing.jpg","cap":"04 // PRICING"}],"raw":"{\"id\":\"inwi-ui\",\"title\":\"INWI | AI BUILDER\",\"logo\":\"assets/logos/logo-1212.png\",\"mode\":\"desktop\",\"tag\":\"DESKTOP-ONLY // 9 CHATBOT + 4 LANDING PAGE\",\"screens\":[{\"tag\":\"01 // LET'S BUILD\",\"deskTitle\":\"Prompt Launch Canvas\",\"img\":\"assets/ui/inwi-ui-1.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"02 // PREVIEW\",\"deskTitle\":\"Dashboard Project Preview\",\"img\":\"assets/ui/inwi-ui-2.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"03 // SCHEMA\",\"deskTitle\":\"Database Schema Diagram\",\"img\":\"assets/ui/inwi-ui-3.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"04 // PROCESS FLOW\",\"deskTitle\":\"Process Flow Diagram\",\"img\":\"assets/ui/inwi-ui-4.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"05 // LIVE UI\",\"deskTitle\":\"Live UI Canvas\",\"img\":\"assets/ui/inwi-ui-5.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"06 // FULL PREVIEW\",\"deskTitle\":\"Expanded Project Preview\",\"img\":\"assets/ui/inwi-ui-6.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"07 // FULL SCHEMA\",\"deskTitle\":\"Expanded Schema Diagram\",\"img\":\"assets/ui/inwi-ui-7.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"08 // FULL FLOW\",\"deskTitle\":\"Expanded Process Flow\",\"img\":\"assets/ui/inwi-ui-8.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"09 // FULL UI\",\"deskTitle\":\"Expanded Live UI Canvas\",\"img\":\"assets/ui/inwi-ui-9.jpg\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"01 // HERO\",\"deskTitle\":\"Describe It • Watch It Build\",\"img\":\"assets/ui/inwi-lp-1-hero.jpg\",\"group\":\"LANDING PAGE\"},{\"tag\":\"02 // PLATFORM\",\"deskTitle\":\"Think • Prompt • Generate\",\"img\":\"assets/ui/inwi-lp-2-platform.jpg\",\"group\":\"LANDING PAGE\"},{\"tag\":\"03 // OUTCOMES\",\"deskTitle\":\"Tabbed Outcomes Showcase\",\"img\":\"assets/ui/inwi-lp-3-outcomes.jpg\",\"group\":\"LANDING PAGE\"},{\"tag\":\"04 // PRICING\",\"deskTitle\":\"Plans & Footer (Free / Pro / Max)\",\"img\":\"assets/ui/inwi-lp-4-pricing.jpg\",\"group\":\"LANDING PAGE\"}],\"groups\":[{\"key\":\"ACTUAL CHATBOT\",\"label\":\"PART 01 // ACTUAL CHATBOT • APP SCREENS (9)\",\"start\":0,\"count\":9},{\"key\":\"LANDING PAGE\",\"label\":\"PART 02 // LANDING PAGE • MARKETING SITE (4)\",\"start\":9,\"count\":4}]}"},{"id":"du-clarity-ui","title":"CLARITY HR | AI HR PLATFORM","sub":"DESKTOP-ONLY // 11 SCREENS • GLASSMORPHIC RTL HR + AI","badge":"CL","year":"2026","status":"live","count":12,"tags":[],"url":"","github":"","images":[{"src":"assets/logos/logo-clarity.png","cap":"DESKTOP-ONLY // 11 SCREENS • GLASSMORPHIC RTL HR + AI"},{"src":"assets/ui/clarity-ui-01-login.jpg","cap":"01 // LOGIN"},{"src":"assets/ui/clarity-ui-02-employees.jpg","cap":"02 // EMPLOYEES"},{"src":"assets/ui/clarity-ui-03-add-emp.jpg","cap":"03 // ADD EMPLOYEE"},{"src":"assets/ui/clarity-ui-04-dashboard.jpg","cap":"04 // DASHBOARD"},{"src":"assets/ui/clarity-ui-05-report.jpg","cap":"05 // EXPORT REPORT"},{"src":"assets/ui/clarity-ui-05b-ai-upload.jpg","cap":"06 // AI UPLOAD"},{"src":"assets/ui/clarity-ui-06-ai-loading.jpg","cap":"07 // AI THINKING"},{"src":"assets/ui/clarity-ui-07-candidates.jpg","cap":"08 // CANDIDATES"},{"src":"assets/ui/clarity-ui-08-ai-modal.jpg","cap":"09 // AI REPORT"},{"src":"assets/ui/clarity-ui-09-users.jpg","cap":"10 // USER ADMIN"},{"src":"assets/ui/clarity-ui-10-profile.jpg","cap":"11 // PROFILE MENU"}],"raw":"{\"id\":\"clarity-ui\",\"title\":\"CLARITY HR | AI HR PLATFORM\",\"logo\":\"assets/logos/logo-clarity.png\",\"mode\":\"desktop\",\"tag\":\"DESKTOP-ONLY // 11 SCREENS • GLASSMORPHIC RTL HR + AI\",\"screens\":[{\"tag\":\"01 // LOGIN\",\"deskTitle\":\"تسجيل الدخول • القيادة بوضوح\",\"img\":\"assets/ui/clarity-ui-01-login.jpg\"},{\"tag\":\"02 // EMPLOYEES\",\"deskTitle\":\"قائمة الموظفين • CRUD + Pagination\",\"img\":\"assets/ui/clarity-ui-02-employees.jpg\"},{\"tag\":\"03 // ADD EMPLOYEE\",\"deskTitle\":\"إضافة موظف • Department-Aware Form\",\"img\":\"assets/ui/clarity-ui-03-add-emp.jpg\"},{\"tag\":\"04 // DASHBOARD\",\"deskTitle\":\"لوحة البيانات • KPIs & ApexCharts\",\"img\":\"assets/ui/clarity-ui-04-dashboard.jpg\"},{\"tag\":\"05 // EXPORT REPORT\",\"deskTitle\":\"تخصيص التقرير • Filtered UTF-8 CSV\",\"img\":\"assets/ui/clarity-ui-05-report.jpg\"},{\"tag\":\"06 // AI UPLOAD\",\"deskTitle\":\"تحليل السيرة الذاتية • PDF Dropzone\",\"img\":\"assets/ui/clarity-ui-05b-ai-upload.jpg\"},{\"tag\":\"07 // AI THINKING\",\"deskTitle\":\"التحليل الذكي • Local Ollama Pipeline\",\"img\":\"assets/ui/clarity-ui-06-ai-loading.jpg\"},{\"tag\":\"08 // CANDIDATES\",\"deskTitle\":\"سجل الكفاءات • Ranked Match Scores\",\"img\":\"assets/ui/clarity-ui-07-candidates.jpg\"},{\"tag\":\"09 // AI REPORT\",\"deskTitle\":\"تقرير التوصية الشامل للمرشح\",\"img\":\"assets/ui/clarity-ui-08-ai-modal.jpg\"},{\"tag\":\"10 // USER ADMIN\",\"deskTitle\":\"إدارة الصلاحيات • Owner Protected\",\"img\":\"assets/ui/clarity-ui-09-users.jpg\"},{\"tag\":\"11 // PROFILE MENU\",\"deskTitle\":\"الحساب الشخصي وتسجيل الخروج\",\"img\":\"assets/ui/clarity-ui-10-profile.jpg\"}]}"}]},"software":{"fullstack":[{"id":"fs-palpet","title":"PALPET","sub":"PET CARE & ADOPTION APP • 8 CURATED SCREENS","badge":"PA","year":"2026","status":"live","count":8,"tags":["Mobile UI/UX","Design System","Booking Flow","Lost & Found","Curated 8/38"],"url":"","github":"","images":[{"src":"assets/ui/palpet-1-onboard.jpg","cap":"01 // ONBOARDING"},{"src":"assets/ui/palpet-2-home.jpg","cap":"02 // HOME"},{"src":"assets/ui/palpet-3-adopt.jpg","cap":"03 // ADOPT GRID"},{"src":"assets/ui/palpet-4-detail.jpg","cap":"04 // PET DETAIL"},{"src":"assets/ui/palpet-5-lost.jpg","cap":"05 // LOST & FOUND"},{"src":"assets/ui/palpet-6-clinics.jpg","cap":"06 // VET CLINICS"},{"src":"assets/ui/palpet-7-booking.jpg","cap":"07 // BOOKING"},{"src":"assets/ui/palpet-8-profile.jpg","cap":"08 // PROFILE"}],"raw":"{\"num\":\"01\",\"title\":\"PALPET\",\"sub\":\"PET CARE & ADOPTION APP • 8 CURATED SCREENS\",\"monoBadgeText\":\"P\",\"problem\":\"Pet owners and rescuers in Jordan lacked one unified mobile app connecting adoption, lost-and-found alerts, vet clinics, and boarding bookings.\",\"solution\":\"Designed an end-to-end 38-screen warm cream & golden-amber mobile experience, curated here to the 8 core hero flows from onboarding to booking and profiles.\",\"stack\":[\"Mobile UI/UX\",\"Design System\",\"Booking Flow\",\"Lost & Found\",\"Curated 8/38\"],\"screens\":[{\"tag\":\"01 // ONBOARDING\",\"title\":\"Adopt, don't shop\",\"img\":\"assets/ui/palpet-1-onboard.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"02 // HOME\",\"title\":\"Home Hub & Quick Actions\",\"img\":\"assets/ui/palpet-2-home.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"03 // ADOPT GRID\",\"title\":\"Browse & Filter Pets\",\"img\":\"assets/ui/palpet-3-adopt.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"04 // PET DETAIL\",\"title\":\"Mix • Profile & Actions\",\"img\":\"assets/ui/palpet-4-detail.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"05 // LOST & FOUND\",\"title\":\"Nearby Lost Alerts\",\"img\":\"assets/ui/palpet-5-lost.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"06 // VET CLINICS\",\"title\":\"Clinics & Open Status\",\"img\":\"assets/ui/palpet-6-clinics.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"07 // BOOKING\",\"title\":\"Book a Stay Form\",\"img\":\"assets/ui/palpet-7-booking.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"08 // PROFILE\",\"title\":\"User Profile & Stats\",\"img\":\"assets/ui/palpet-8-profile.jpg\",\"fit\":\"contain\",\"isPhone\":true}]}"},{"id":"fs-clarity-hr-ai-hr-platform","title":"CLARITY HR | AI HR PLATFORM","sub":"Glassmorphic bilingual AR/EN HR management & local AI résumé screening UI (11 desktop screens).","badge":"CL","year":"2026","status":"live","count":12,"tags":["Angular 21","RTL / LTR Glass UI","ApexCharts","ngx-translate 17","ngx-toastr","Ollama UI Flow"],"url":"","github":"","images":[{"src":"assets/branding/clarity-icon.gif","cap":"CLARITY HR | AI HR PLATFORM"},{"src":"assets/ui/clarity-ui-01-login.jpg","cap":"01 // LOGIN"},{"src":"assets/ui/clarity-ui-02-employees.jpg","cap":"02 // EMPLOYEES"},{"src":"assets/ui/clarity-ui-03-add-emp.jpg","cap":"03 // ADD FORM"},{"src":"assets/ui/clarity-ui-04-dashboard.jpg","cap":"04 // DASHBOARD"},{"src":"assets/ui/clarity-ui-05-report.jpg","cap":"05 // CSV EXPORT"},{"src":"assets/ui/clarity-ui-05b-ai-upload.jpg","cap":"06 // AI DROPZONE"},{"src":"assets/ui/clarity-ui-06-ai-loading.jpg","cap":"07 // AI THINKING"},{"src":"assets/ui/clarity-ui-07-candidates.jpg","cap":"08 // CANDIDATES"},{"src":"assets/ui/clarity-ui-08-ai-modal.jpg","cap":"09 // AI MODAL"},{"src":"assets/ui/clarity-ui-09-users.jpg","cap":"10 // USER ADMIN"},{"src":"assets/ui/clarity-ui-10-profile.jpg","cap":"11 // PROFILE"}],"raw":"{\"num\":\"06\",\"title\":\"CLARITY HR | AI HR PLATFORM\",\"logo\":\"assets/branding/clarity-icon.gif\",\"noMono\":true,\"sub\":\"Glassmorphic bilingual AR/EN HR management & local AI résumé screening UI (11 desktop screens).\",\"problem\":\"HR teams need a calm, high-clarity bilingual interface for payroll analytics, employee CRUD, role governance, and AI applicant reviews.\",\"solution\":\"Designed a frosted glassmorphic RTL-first workspace in Arabic/English with ApexCharts visualizations, Owner-protected admin controls, and dedicated PDF résumé analysis flows.\",\"stack\":[\"Angular 21\",\"RTL / LTR Glass UI\",\"ApexCharts\",\"ngx-translate 17\",\"ngx-toastr\",\"Ollama UI Flow\"],\"screens\":[{\"tag\":\"01 // LOGIN\",\"title\":\"Sign In | القيادة بوضوح\",\"img\":\"assets/ui/clarity-ui-01-login.jpg\",\"fit\":\"cover\"},{\"tag\":\"02 // EMPLOYEES\",\"title\":\"Employee Directory & Pagination\",\"img\":\"assets/ui/clarity-ui-02-employees.jpg\",\"fit\":\"cover\"},{\"tag\":\"03 // ADD FORM\",\"title\":\"Department-Aware Add Employee\",\"img\":\"assets/ui/clarity-ui-03-add-emp.jpg\",\"fit\":\"cover\"},{\"tag\":\"04 // DASHBOARD\",\"title\":\"Payroll KPIs & ApexCharts\",\"img\":\"assets/ui/clarity-ui-04-dashboard.jpg\",\"fit\":\"cover\"},{\"tag\":\"05 // CSV EXPORT\",\"title\":\"Filtered Report Modal (UTF-8 BOM)\",\"img\":\"assets/ui/clarity-ui-05-report.jpg\",\"fit\":\"cover\"},{\"tag\":\"06 // AI DROPZONE\",\"title\":\"PDF Résumé Upload Zone\",\"img\":\"assets/ui/clarity-ui-05b-ai-upload.jpg\",\"fit\":\"cover\"},{\"tag\":\"07 // AI THINKING\",\"title\":\"Local LLM Analysis State\",\"img\":\"assets/ui/clarity-ui-06-ai-loading.jpg\",\"fit\":\"cover\"},{\"tag\":\"08 // CANDIDATES\",\"title\":\"Ranked Candidates Board\",\"img\":\"assets/ui/clarity-ui-07-candidates.jpg\",\"fit\":\"cover\"},{\"tag\":\"09 // AI MODAL\",\"title\":\"Full AI Recommendation Report\",\"img\":\"assets/ui/clarity-ui-08-ai-modal.jpg\",\"fit\":\"cover\"},{\"tag\":\"10 // USER ADMIN\",\"title\":\"Roles, Freeze & Owner Protection\",\"img\":\"assets/ui/clarity-ui-09-users.jpg\",\"fit\":\"cover\"},{\"tag\":\"11 // PROFILE\",\"title\":\"Account Dropdown & Logout\",\"img\":\"assets/ui/clarity-ui-10-profile.jpg\",\"fit\":\"cover\"}]}"}],"frontend":[{"id":"fe-arab-champions","title":"ARAB CHAMPIONS | أبطال كأس العرب","sub":"FRONT-END & GSAP STORYTELLING • RTL ARABIC","badge":"AR","year":"2026","status":"live","count":6,"tags":["HTML5","CSS3 (RTL)","JavaScript (ES6)","GSAP 3.12","Responsive Video","Lalezar + Cairo"],"url":"https://1nader1.github.io/Arab-champions-website/","github":"https://github.com/1nader1/Arab-champions-website","images":[{"src":"assets/frontend/fe-ac-1-hero.jpg","cap":"01 // HERO"},{"src":"assets/frontend/fe-ac-2-team.jpg","cap":"02 // TEAM"},{"src":"assets/frontend/fe-ac-3-group.jpg","cap":"03 // GROUP"},{"src":"assets/frontend/fe-ac-4-matches.jpg","cap":"04 // MATCHES"},{"src":"assets/frontend/fe-ac-5-crowd.jpg","cap":"05 // CROWD"},{"src":"assets/frontend/fe-ac-6-cta.jpg","cap":"06 // CTA"}],"raw":"{\"id\":\"arab-champions\",\"num\":\"01\",\"badge\":\"AC\",\"eyebrow\":\"FRONT-END & GSAP STORYTELLING • RTL ARABIC\",\"title\":\"ARAB CHAMPIONS | أبطال كأس العرب\",\"liveUrl\":\"https://1nader1.github.io/Arab-champions-website/\",\"githubUrl\":\"https://github.com/1nader1/Arab-champions-website\",\"overview\":\"An editorial RTL Arabic web showcase celebrating Jordan’s Nashama journey in the Arab Cup, built as a seamless 7-slide full-viewport storytelling experience.\",\"engineering\":\"Replaced native scrolling with a locked GSAP timeline state machine (init, nextSlide, goToSlide) featuring directional text-mask reveals, scale-in Ken Burns imagery, and an isAnimating guard preventing mid-transition collisions.\",\"highlights\":[\"Responsive hero video switching (desktop.mp4 vs mobile.mp4 via \u003csource media>).\",\"Directional RTL keyboard navigation (ArrowLeft / ArrowDown) + circular #ce1126 floating control.\",\"Arabic typography stack pairing Lalezar display headlines with Cairo, Tajawal & Rubik.\"],\"stack\":[\"HTML5\",\"CSS3 (RTL)\",\"JavaScript (ES6)\",\"GSAP 3.12\",\"Responsive Video\",\"Lalezar + Cairo\"],\"note\":\"If your browser blocks external embeds, switch to Frames (6).\",\"frames\":[{\"tag\":\"01 // HERO\",\"title\":\"المستحيل انتهى هنا | Video Hero\",\"img\":\"assets/frontend/fe-ac-1-hero.jpg\"},{\"tag\":\"02 // TEAM\",\"title\":\"سحرة الميدان | Golden Generation\",\"img\":\"assets/frontend/fe-ac-2-team.jpg\"},{\"tag\":\"03 // GROUP\",\"title\":\"مجموعة النشامى | Group Stage\",\"img\":\"assets/frontend/fe-ac-3-group.jpg\"},{\"tag\":\"04 // MATCHES\",\"title\":\"تاريخ المواجهات | Schedule\",\"img\":\"assets/frontend/fe-ac-4-matches.jpg\"},{\"tag\":\"05 // CROWD\",\"title\":\"الفزعة بصوتك | Fans #12\",\"img\":\"assets/frontend/fe-ac-5-crowd.jpg\"},{\"tag\":\"06 // CTA\",\"title\":\"#شجعهم_بطريقتك | Weblixity\",\"img\":\"assets/frontend/fe-ac-6-cta.jpg\"}]}"},{"id":"fe-royal-blue","title":"ROYAL BLUE | 3D TITANIUM CARD","sub":"3D WEBGL & SCROLL CHOREOGRAPHY • THREE.JS + LENIS","badge":"RO","year":"2026","status":"live","count":6,"tags":["Three.js r128","GLTFLoader","GSAP ScrollTrigger","Lenis Scroll","WebGL Shaders","HTML5 / CSS3"],"url":"https://1nader1.github.io/Royal-Blue-Crypto/","github":"https://github.com/1nader1/Royal-Blue-Crypto","images":[{"src":"assets/frontend/fe-rb-v2-1-hero.jpg","cap":"01 // HERO"},{"src":"assets/frontend/fe-rb-v2-2-blue.jpg","cap":"02 // BLUE TIER"},{"src":"assets/frontend/fe-rb-v2-3-crimson.jpg","cap":"03 // CRIMSON"},{"src":"assets/frontend/fe-rb-v2-4-platinum.jpg","cap":"04 // PLATINUM"},{"src":"assets/frontend/fe-rb-v2-5-freeze.jpg","cap":"05 // FREEZE"},{"src":"assets/frontend/fe-rb-v2-6-mobile.jpg","cap":"06 // MOBILE"}],"raw":"{\"id\":\"royal-blue\",\"num\":\"02\",\"badge\":\"RB\",\"eyebrow\":\"3D WEBGL & SCROLL CHOREOGRAPHY • THREE.JS + LENIS\",\"title\":\"ROYAL BLUE | 3D TITANIUM CARD\",\"liveUrl\":\"https://1nader1.github.io/Royal-Blue-Crypto/\",\"githubUrl\":\"https://github.com/1nader1/Royal-Blue-Crypto\",\"overview\":\"Luxury Arabic RTL fintech landing experience built around a real-time 3D metallic titanium card that rotates, travels, and responds to cursor lighting across scroll sections.\",\"engineering\":\"Coupled Lenis smooth inertia scrolling to GSAP ScrollTrigger (scrub: 1) to choreograph 4 3D keyframes (p1, p2, p3, footer) over a GLTF card model rendered with ACES Filmic tone mapping and 1,000 additive particles.\",\"highlights\":[\"GLTFLoader loads credit_card.glb with metalness 0.95, roughness 0.15 & 4-point cinematic lighting.\",\"Cursor-tracking PointLight, custom difference-blend cursor dot, and magnetic button physics.\",\"Word-by-word blur reveal animations, SVG fractalNoise film grain, and glassmorphic parallax footer.\"],\"stack\":[\"Three.js r128\",\"GLTFLoader\",\"GSAP ScrollTrigger\",\"Lenis Scroll\",\"WebGL Shaders\",\"HTML5 / CSS3\"],\"note\":\"If your browser blocks external embeds, switch to Frames (6).\",\"frames\":[{\"tag\":\"01 // HERO\",\"title\":\"مستقبل الثراء الرقمي | Desktop Hero\",\"img\":\"assets/frontend/fe-rb-v2-1-hero.jpg\"},{\"tag\":\"02 // BLUE TIER\",\"title\":\"اختر مستواك | Royal Blue (1% Cashback)\",\"img\":\"assets/frontend/fe-rb-v2-2-blue.jpg\"},{\"tag\":\"03 // CRIMSON\",\"title\":\"اختر مستواك | Crimson ($19/mo • 3%)\",\"img\":\"assets/frontend/fe-rb-v2-3-crimson.jpg\"},{\"tag\":\"04 // PLATINUM\",\"title\":\"اختر مستواك | Platinum ($49/mo • 5%)\",\"img\":\"assets/frontend/fe-rb-v2-4-platinum.jpg\"},{\"tag\":\"05 // FREEZE\",\"title\":\"التحكم بيدك | Instant Card Freeze\",\"img\":\"assets/frontend/fe-rb-v2-5-freeze.jpg\"},{\"tag\":\"06 // MOBILE\",\"title\":\"تصميم متجاوب للهاتف | Mobile View\",\"img\":\"assets/frontend/fe-rb-v2-6-mobile.jpg\",\"fit\":\"contain\"}]}"}],"backend":[],"mobile":[{"id":"mo-pocket-mouse-dual-ecosystem","title":"POCKET MOUSE | DUAL ECOSYSTEM","sub":"CROSS-PLATFORM REMOTE CONTROL • DESKTOP + MOBILE","badge":"PO","year":"2026","status":"live","count":11,"tags":["Kotlin","Jetpack Compose",".NET 8 / WinUI 3","AES-256-GCM WS","SAS 6-Digit"],"url":"","github":"","images":[{"src":"assets/branding/pm-icon.gif","cap":"POCKET MOUSE | DUAL ECOSYSTEM"},{"src":"assets/ui/pm-dsk-1.jpg","cap":"D01 // DASHBOARD"},{"src":"assets/ui/pm-dsk-2.jpg","cap":"D02 // DEVICES"},{"src":"assets/ui/pm-dsk-3.jpg","cap":"D03 // SETTINGS"},{"src":"assets/ui/pm-mob-track.jpg","cap":"M01 // TRACKPAD"},{"src":"assets/ui/pm-mob-nav.jpg","cap":"M02 // NAV"},{"src":"assets/ui/pm-mob-play.jpg","cap":"M03 // PLAYBACK"},{"src":"assets/ui/pm-mob-kb.jpg","cap":"M04 // KEYBOARD"},{"src":"assets/ui/pm-mob-vol.jpg","cap":"M05 // VOLUME"},{"src":"assets/ui/pm-mob-sens.jpg","cap":"M06 // SENSITIVITY"},{"src":"assets/ui/pm-mob-set.jpg","cap":"M07 // SETTINGS"}],"raw":"{\"num\":\"03\",\"title\":\"POCKET MOUSE | DUAL ECOSYSTEM\",\"sub\":\"CROSS-PLATFORM REMOTE CONTROL • DESKTOP + MOBILE\",\"logo\":\"assets/branding/pm-icon.gif\",\"problem\":\"Needed unified UX flows, dark dot-matrix tokens, and low-latency state sync shared between a Windows tray server and an Android controller.\",\"solution\":\"Architected paired Desktop Dashboard + Mobile Trackpad/Keyboard/Media interfaces with consistent spacing, status badges, and transport settings.\",\"stack\":[\"Kotlin\",\"Jetpack Compose\",\".NET 8 / WinUI 3\",\"AES-256-GCM WS\",\"SAS 6-Digit\"],\"groups\":[{\"key\":\"DESKTOP\",\"label\":\"WINDOWS COMPANION (3)\",\"start\":0,\"count\":3},{\"key\":\"MOBILE\",\"label\":\"ANDROID CONTROLLER (7)\",\"start\":3,\"count\":7}],\"screens\":[{\"tag\":\"D01 // DASHBOARD\",\"title\":\"Server Dashboard\",\"img\":\"assets/ui/pm-dsk-1.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"D02 // DEVICES\",\"title\":\"Connected Devices\",\"img\":\"assets/ui/pm-dsk-2.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"D03 // SETTINGS\",\"title\":\"Transport Settings\",\"img\":\"assets/ui/pm-dsk-3.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"M01 // TRACKPAD\",\"title\":\"Trackpad Surface\",\"img\":\"assets/ui/pm-mob-track.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M02 // NAV\",\"title\":\"Navigation Pad\",\"img\":\"assets/ui/pm-mob-nav.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M03 // PLAYBACK\",\"title\":\"Media Playback\",\"img\":\"assets/ui/pm-mob-play.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M04 // KEYBOARD\",\"title\":\"Wireless Keyboard\",\"img\":\"assets/ui/pm-mob-kb.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M05 // VOLUME\",\"title\":\"Volume Dial\",\"img\":\"assets/ui/pm-mob-vol.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M06 // SENSITIVITY\",\"title\":\"Cursor Sensitivity\",\"img\":\"assets/ui/pm-mob-sens.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M07 // SETTINGS\",\"title\":\"Client Settings\",\"img\":\"assets/ui/pm-mob-set.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true}]}"}],"uiux":[{"id":"su-palpet","title":"PALPET","sub":"PET CARE & ADOPTION APP • 8 CURATED SCREENS","badge":"PA","year":"2026","status":"live","count":8,"tags":["Mobile UI/UX","Design System","Booking Flow","Lost & Found","Curated 8/38"],"url":"","github":"","images":[{"src":"assets/ui/palpet-1-onboard.jpg","cap":"01 // ONBOARDING"},{"src":"assets/ui/palpet-2-home.jpg","cap":"02 // HOME"},{"src":"assets/ui/palpet-3-adopt.jpg","cap":"03 // ADOPT GRID"},{"src":"assets/ui/palpet-4-detail.jpg","cap":"04 // PET DETAIL"},{"src":"assets/ui/palpet-5-lost.jpg","cap":"05 // LOST & FOUND"},{"src":"assets/ui/palpet-6-clinics.jpg","cap":"06 // VET CLINICS"},{"src":"assets/ui/palpet-7-booking.jpg","cap":"07 // BOOKING"},{"src":"assets/ui/palpet-8-profile.jpg","cap":"08 // PROFILE"}],"raw":"{\"num\":\"01\",\"title\":\"PALPET\",\"sub\":\"PET CARE & ADOPTION APP • 8 CURATED SCREENS\",\"monoBadgeText\":\"P\",\"problem\":\"Pet owners and rescuers in Jordan lacked one unified mobile app connecting adoption, lost-and-found alerts, vet clinics, and boarding bookings.\",\"solution\":\"Designed an end-to-end 38-screen warm cream & golden-amber mobile experience, curated here to the 8 core hero flows from onboarding to booking and profiles.\",\"stack\":[\"Mobile UI/UX\",\"Design System\",\"Booking Flow\",\"Lost & Found\",\"Curated 8/38\"],\"screens\":[{\"tag\":\"01 // ONBOARDING\",\"title\":\"Adopt, don't shop\",\"img\":\"assets/ui/palpet-1-onboard.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"02 // HOME\",\"title\":\"Home Hub & Quick Actions\",\"img\":\"assets/ui/palpet-2-home.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"03 // ADOPT GRID\",\"title\":\"Browse & Filter Pets\",\"img\":\"assets/ui/palpet-3-adopt.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"04 // PET DETAIL\",\"title\":\"Mix • Profile & Actions\",\"img\":\"assets/ui/palpet-4-detail.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"05 // LOST & FOUND\",\"title\":\"Nearby Lost Alerts\",\"img\":\"assets/ui/palpet-5-lost.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"06 // VET CLINICS\",\"title\":\"Clinics & Open Status\",\"img\":\"assets/ui/palpet-6-clinics.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"07 // BOOKING\",\"title\":\"Book a Stay Form\",\"img\":\"assets/ui/palpet-7-booking.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"08 // PROFILE\",\"title\":\"User Profile & Stats\",\"img\":\"assets/ui/palpet-8-profile.jpg\",\"fit\":\"contain\",\"isPhone\":true}]}"},{"id":"su-yalla-يلا","title":"YALLA | يلا","sub":"ARABIC SOCIAL & EVENTS APP • 9 MOBILE SCREENS","badge":"YA","year":"2026","status":"live","count":10,"tags":["RTL Architecture","Mobile UI","Tajawal Type","AI Planner Flow","Design Tokens"],"url":"","github":"","images":[{"src":"assets/logos/logo-yelo.png","cap":"YALLA | يلا"},{"src":"assets/ui/yalla-ui-1-welcome.jpg","cap":"01 // WELCOME"},{"src":"assets/ui/yalla-ui-2-signin.jpg","cap":"02 // SIGN IN"},{"src":"assets/ui/yalla-ui-3-events.jpg","cap":"03 // EVENTS"},{"src":"assets/ui/yalla-ui-4-friends.jpg","cap":"04 // FRIENDS"},{"src":"assets/ui/yalla-ui-5-discover.jpg","cap":"05 // DISCOVER"},{"src":"assets/ui/yalla-ui-6-planner.jpg","cap":"06 // AI PLANNER"},{"src":"assets/ui/yalla-ui-7-rewards.jpg","cap":"07 // REWARDS"},{"src":"assets/ui/yalla-ui-8-messages.jpg","cap":"08 // MESSAGES"},{"src":"assets/ui/yalla-ui-9-profile.jpg","cap":"09 // PROFILE"}],"raw":"{\"num\":\"02\",\"title\":\"YALLA | يلا\",\"sub\":\"ARABIC SOCIAL & EVENTS APP • 9 MOBILE SCREENS\",\"logo\":\"assets/logos/logo-yelo.png\",\"problem\":\"Local event discovery and social planning lacked a cohesive dark-mode Arabic RTL experience combining feeds, friends, rewards, and an AI planner.\",\"solution\":\"Engineered 9 modular RTL screens using Tajawal typography, high-contrast orange/red accents, and predictable bottom-nav & card patterns.\",\"stack\":[\"RTL Architecture\",\"Mobile UI\",\"Tajawal Type\",\"AI Planner Flow\",\"Design Tokens\"],\"screens\":[{\"tag\":\"01 // WELCOME\",\"title\":\"Onboarding Welcome\",\"img\":\"assets/ui/yalla-ui-1-welcome.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"02 // SIGN IN\",\"title\":\"Authentication\",\"img\":\"assets/ui/yalla-ui-2-signin.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"03 // EVENTS\",\"title\":\"Events Feed\",\"img\":\"assets/ui/yalla-ui-3-events.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"04 // FRIENDS\",\"title\":\"Friends & Stories\",\"img\":\"assets/ui/yalla-ui-4-friends.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"05 // DISCOVER\",\"title\":\"Discover Grid\",\"img\":\"assets/ui/yalla-ui-5-discover.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"06 // AI PLANNER\",\"title\":\"Smart AI Planner\",\"img\":\"assets/ui/yalla-ui-6-planner.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"07 // REWARDS\",\"title\":\"Points Store\",\"img\":\"assets/ui/yalla-ui-7-rewards.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"08 // MESSAGES\",\"title\":\"Chats & DMs\",\"img\":\"assets/ui/yalla-ui-8-messages.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"09 // PROFILE\",\"title\":\"User Profile\",\"img\":\"assets/ui/yalla-ui-9-profile.jpg\",\"fit\":\"contain\",\"isPhone\":true}]}"},{"id":"su-pocket-mouse-dual-ecosystem","title":"POCKET MOUSE | DUAL ECOSYSTEM","sub":"CROSS-PLATFORM REMOTE CONTROL • DESKTOP + MOBILE","badge":"PO","year":"2026","status":"live","count":11,"tags":["Kotlin","Jetpack Compose",".NET 8 / WinUI 3","AES-256-GCM WS","SAS 6-Digit"],"url":"","github":"","images":[{"src":"assets/branding/pm-icon.gif","cap":"POCKET MOUSE | DUAL ECOSYSTEM"},{"src":"assets/ui/pm-dsk-1.jpg","cap":"D01 // DASHBOARD"},{"src":"assets/ui/pm-dsk-2.jpg","cap":"D02 // DEVICES"},{"src":"assets/ui/pm-dsk-3.jpg","cap":"D03 // SETTINGS"},{"src":"assets/ui/pm-mob-track.jpg","cap":"M01 // TRACKPAD"},{"src":"assets/ui/pm-mob-nav.jpg","cap":"M02 // NAV"},{"src":"assets/ui/pm-mob-play.jpg","cap":"M03 // PLAYBACK"},{"src":"assets/ui/pm-mob-kb.jpg","cap":"M04 // KEYBOARD"},{"src":"assets/ui/pm-mob-vol.jpg","cap":"M05 // VOLUME"},{"src":"assets/ui/pm-mob-sens.jpg","cap":"M06 // SENSITIVITY"},{"src":"assets/ui/pm-mob-set.jpg","cap":"M07 // SETTINGS"}],"raw":"{\"num\":\"03\",\"title\":\"POCKET MOUSE | DUAL ECOSYSTEM\",\"sub\":\"CROSS-PLATFORM REMOTE CONTROL • DESKTOP + MOBILE\",\"logo\":\"assets/branding/pm-icon.gif\",\"problem\":\"Needed unified UX flows, dark dot-matrix tokens, and low-latency state sync shared between a Windows tray server and an Android controller.\",\"solution\":\"Architected paired Desktop Dashboard + Mobile Trackpad/Keyboard/Media interfaces with consistent spacing, status badges, and transport settings.\",\"stack\":[\"Kotlin\",\"Jetpack Compose\",\".NET 8 / WinUI 3\",\"AES-256-GCM WS\",\"SAS 6-Digit\"],\"groups\":[{\"key\":\"DESKTOP\",\"label\":\"WINDOWS COMPANION (3)\",\"start\":0,\"count\":3},{\"key\":\"MOBILE\",\"label\":\"ANDROID CONTROLLER (7)\",\"start\":3,\"count\":7}],\"screens\":[{\"tag\":\"D01 // DASHBOARD\",\"title\":\"Server Dashboard\",\"img\":\"assets/ui/pm-dsk-1.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"D02 // DEVICES\",\"title\":\"Connected Devices\",\"img\":\"assets/ui/pm-dsk-2.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"D03 // SETTINGS\",\"title\":\"Transport Settings\",\"img\":\"assets/ui/pm-dsk-3.jpg\",\"fit\":\"cover\",\"group\":\"DESKTOP\"},{\"tag\":\"M01 // TRACKPAD\",\"title\":\"Trackpad Surface\",\"img\":\"assets/ui/pm-mob-track.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M02 // NAV\",\"title\":\"Navigation Pad\",\"img\":\"assets/ui/pm-mob-nav.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M03 // PLAYBACK\",\"title\":\"Media Playback\",\"img\":\"assets/ui/pm-mob-play.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M04 // KEYBOARD\",\"title\":\"Wireless Keyboard\",\"img\":\"assets/ui/pm-mob-kb.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M05 // VOLUME\",\"title\":\"Volume Dial\",\"img\":\"assets/ui/pm-mob-vol.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M06 // SENSITIVITY\",\"title\":\"Cursor Sensitivity\",\"img\":\"assets/ui/pm-mob-sens.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true},{\"tag\":\"M07 // SETTINGS\",\"title\":\"Client Settings\",\"img\":\"assets/ui/pm-mob-set.jpg\",\"fit\":\"contain\",\"group\":\"MOBILE\",\"isPhone\":true}]}"},{"id":"su-geopoly-جيوبولي","title":"GEOPOLY | جيوبولي","sub":"RTL GEOGRAPHY GAME UI • 8 MOBILE SCREENS","badge":"GE","year":"2026","status":"live","count":8,"tags":["Game UI/UX","RTL Arabic","Neo-Brutalist System","Interactive Maps","Mobile First"],"url":"","github":"","images":[{"src":"assets/ui/geo-ui-1-home.jpg","cap":"01 // HOME"},{"src":"assets/ui/geo-ui-2-pin.jpg","cap":"02 // PIN COUNTRY"},{"src":"assets/ui/geo-ui-3-connect.jpg","cap":"03 // CONNECT"},{"src":"assets/ui/geo-ui-4-shape.jpg","cap":"04 // SHAPE"},{"src":"assets/ui/geo-ui-5-flag.jpg","cap":"05 // FLAG"},{"src":"assets/ui/geo-ui-6-atlas.jpg","cap":"06 // ATLAS"},{"src":"assets/ui/geo-ui-7-shop.jpg","cap":"07 // SHOP"},{"src":"assets/ui/geo-ui-8-badges.jpg","cap":"08 // BADGES"}],"raw":"{\"num\":\"04\",\"title\":\"GEOPOLY | جيوبولي\",\"sub\":\"RTL GEOGRAPHY GAME UI • 8 MOBILE SCREENS\",\"monoBadgeText\":\"GP\",\"problem\":\"Interactive geography trivia games need instant touch clarity and bold visual hierarchy across map pinning, flag quizzes, and atlas browsing in Arabic.\",\"solution\":\"Built a Neo-Brutalist RTL component system with thick borders, tactile state feedback, 196-country atlas cards, store, and badge progression.\",\"stack\":[\"Game UI/UX\",\"RTL Arabic\",\"Neo-Brutalist System\",\"Interactive Maps\",\"Mobile First\"],\"screens\":[{\"tag\":\"01 // HOME\",\"title\":\"Modes Home\",\"img\":\"assets/ui/geo-ui-1-home.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"02 // PIN COUNTRY\",\"title\":\"Map Pin Mode\",\"img\":\"assets/ui/geo-ui-2-pin.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"03 // CONNECT\",\"title\":\"Path Connect\",\"img\":\"assets/ui/geo-ui-3-connect.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"04 // SHAPE\",\"title\":\"Outline Quiz\",\"img\":\"assets/ui/geo-ui-4-shape.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"05 // FLAG\",\"title\":\"Flag Quiz\",\"img\":\"assets/ui/geo-ui-5-flag.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"06 // ATLAS\",\"title\":\"196-Country Atlas\",\"img\":\"assets/ui/geo-ui-6-atlas.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"07 // SHOP\",\"title\":\"Store & Profile\",\"img\":\"assets/ui/geo-ui-7-shop.jpg\",\"fit\":\"contain\",\"isPhone\":true},{\"tag\":\"08 // BADGES\",\"title\":\"Challenges & Badges\",\"img\":\"assets/ui/geo-ui-8-badges.jpg\",\"fit\":\"contain\",\"isPhone\":true}]}"},{"id":"su-inwi-ai-builder","title":"INWI | AI BUILDER","sub":"AI APP BUILDER • CHATBOT + LANDING PAGE","badge":"IN","year":"2026","status":"live","count":14,"tags":["Design System","Prompt UX","Schema Viewer","Flow Canvas","Responsive Web"],"url":"","github":"","images":[{"src":"assets/logos/logo-1212.png","cap":"INWI | AI BUILDER"},{"src":"assets/ui/inwi-ui-1.jpg","cap":"01 // BUILD"},{"src":"assets/ui/inwi-ui-2.jpg","cap":"02 // PREVIEW"},{"src":"assets/ui/inwi-ui-3.jpg","cap":"03 // SCHEMA"},{"src":"assets/ui/inwi-ui-4.jpg","cap":"04 // FLOW"},{"src":"assets/ui/inwi-ui-5.jpg","cap":"05 // UI CANVAS"},{"src":"assets/ui/inwi-ui-6.jpg","cap":"06 // FULL PREVIEW"},{"src":"assets/ui/inwi-ui-7.jpg","cap":"07 // FULL SCHEMA"},{"src":"assets/ui/inwi-ui-8.jpg","cap":"08 // FULL FLOW"},{"src":"assets/ui/inwi-ui-9.jpg","cap":"09 // FULL UI"},{"src":"assets/ui/inwi-lp-1-hero.jpg","cap":"LP 01 // HERO"},{"src":"assets/ui/inwi-lp-2-platform.jpg","cap":"LP 02 // PLATFORM"},{"src":"assets/ui/inwi-lp-3-outcomes.jpg","cap":"LP 03 // OUTCOMES"},{"src":"assets/ui/inwi-lp-4-pricing.jpg","cap":"LP 04 // PRICING"}],"raw":"{\"num\":\"05\",\"title\":\"INWI | AI BUILDER\",\"sub\":\"AI APP BUILDER • CHATBOT + LANDING PAGE\",\"logo\":\"assets/logos/logo-1212.png\",\"problem\":\"Needed a unified AI workspace where non-technical users prompt ideas and inspect generated previews, DB schemas, process flows, and live UI in one thread.\",\"solution\":\"Designed an interactive multi-tab canvas (Preview / Schema / Flow / UI) alongside a high-conversion marketing landing page with clear tier pricing.\",\"stack\":[\"Design System\",\"Prompt UX\",\"Schema Viewer\",\"Flow Canvas\",\"Responsive Web\"],\"groups\":[{\"key\":\"ACTUAL CHATBOT\",\"label\":\"CHATBOT // APP SCREENS (9)\",\"start\":0,\"count\":9},{\"key\":\"LANDING PAGE\",\"label\":\"LANDING PAGE // SITE (4)\",\"start\":9,\"count\":4}],\"screens\":[{\"tag\":\"01 // BUILD\",\"title\":\"Let's Build Prompt Canvas\",\"img\":\"assets/ui/inwi-ui-1.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"02 // PREVIEW\",\"title\":\"Dashboard Project Preview\",\"img\":\"assets/ui/inwi-ui-2.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"03 // SCHEMA\",\"title\":\"Database Schema Diagram\",\"img\":\"assets/ui/inwi-ui-3.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"04 // FLOW\",\"title\":\"Process Flow Diagram\",\"img\":\"assets/ui/inwi-ui-4.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"05 // UI CANVAS\",\"title\":\"Live UI Canvas\",\"img\":\"assets/ui/inwi-ui-5.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"06 // FULL PREVIEW\",\"title\":\"Expanded Project Preview\",\"img\":\"assets/ui/inwi-ui-6.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"07 // FULL SCHEMA\",\"title\":\"Expanded Schema Diagram\",\"img\":\"assets/ui/inwi-ui-7.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"08 // FULL FLOW\",\"title\":\"Expanded Process Flow\",\"img\":\"assets/ui/inwi-ui-8.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"09 // FULL UI\",\"title\":\"Expanded Live UI Canvas\",\"img\":\"assets/ui/inwi-ui-9.jpg\",\"fit\":\"cover\",\"group\":\"ACTUAL CHATBOT\"},{\"tag\":\"LP 01 // HERO\",\"title\":\"Describe It • Watch It Build\",\"img\":\"assets/ui/inwi-lp-1-hero.jpg\",\"fit\":\"contain\",\"group\":\"LANDING PAGE\"},{\"tag\":\"LP 02 // PLATFORM\",\"title\":\"Think • Prompt • Generate\",\"img\":\"assets/ui/inwi-lp-2-platform.jpg\",\"fit\":\"contain\",\"group\":\"LANDING PAGE\"},{\"tag\":\"LP 03 // OUTCOMES\",\"title\":\"Tabbed Outcomes Showcase\",\"img\":\"assets/ui/inwi-lp-3-outcomes.jpg\",\"fit\":\"contain\",\"group\":\"LANDING PAGE\"},{\"tag\":\"LP 04 // PRICING\",\"title\":\"Plans & Footer (Free / Pro / Max)\",\"img\":\"assets/ui/inwi-lp-4-pricing.jpg\",\"fit\":\"contain\",\"group\":\"LANDING PAGE\"}]}"},{"id":"su-clarity-hr-ai-hr-platform","title":"CLARITY HR | AI HR PLATFORM","sub":"Glassmorphic bilingual AR/EN HR management & local AI résumé screening UI (11 desktop screens).","badge":"CL","year":"2026","status":"live","count":12,"tags":["Angular 21","RTL / LTR Glass UI","ApexCharts","ngx-translate 17","ngx-toastr","Ollama UI Flow"],"url":"","github":"","images":[{"src":"assets/branding/clarity-icon.gif","cap":"CLARITY HR | AI HR PLATFORM"},{"src":"assets/ui/clarity-ui-01-login.jpg","cap":"01 // LOGIN"},{"src":"assets/ui/clarity-ui-02-employees.jpg","cap":"02 // EMPLOYEES"},{"src":"assets/ui/clarity-ui-03-add-emp.jpg","cap":"03 // ADD FORM"},{"src":"assets/ui/clarity-ui-04-dashboard.jpg","cap":"04 // DASHBOARD"},{"src":"assets/ui/clarity-ui-05-report.jpg","cap":"05 // CSV EXPORT"},{"src":"assets/ui/clarity-ui-05b-ai-upload.jpg","cap":"06 // AI DROPZONE"},{"src":"assets/ui/clarity-ui-06-ai-loading.jpg","cap":"07 // AI THINKING"},{"src":"assets/ui/clarity-ui-07-candidates.jpg","cap":"08 // CANDIDATES"},{"src":"assets/ui/clarity-ui-08-ai-modal.jpg","cap":"09 // AI MODAL"},{"src":"assets/ui/clarity-ui-09-users.jpg","cap":"10 // USER ADMIN"},{"src":"assets/ui/clarity-ui-10-profile.jpg","cap":"11 // PROFILE"}],"raw":"{\"num\":\"06\",\"title\":\"CLARITY HR | AI HR PLATFORM\",\"logo\":\"assets/branding/clarity-icon.gif\",\"noMono\":true,\"sub\":\"Glassmorphic bilingual AR/EN HR management & local AI résumé screening UI (11 desktop screens).\",\"problem\":\"HR teams need a calm, high-clarity bilingual interface for payroll analytics, employee CRUD, role governance, and AI applicant reviews.\",\"solution\":\"Designed a frosted glassmorphic RTL-first workspace in Arabic/English with ApexCharts visualizations, Owner-protected admin controls, and dedicated PDF résumé analysis flows.\",\"stack\":[\"Angular 21\",\"RTL / LTR Glass UI\",\"ApexCharts\",\"ngx-translate 17\",\"ngx-toastr\",\"Ollama UI Flow\"],\"screens\":[{\"tag\":\"01 // LOGIN\",\"title\":\"Sign In | القيادة بوضوح\",\"img\":\"assets/ui/clarity-ui-01-login.jpg\",\"fit\":\"cover\"},{\"tag\":\"02 // EMPLOYEES\",\"title\":\"Employee Directory & Pagination\",\"img\":\"assets/ui/clarity-ui-02-employees.jpg\",\"fit\":\"cover\"},{\"tag\":\"03 // ADD FORM\",\"title\":\"Department-Aware Add Employee\",\"img\":\"assets/ui/clarity-ui-03-add-emp.jpg\",\"fit\":\"cover\"},{\"tag\":\"04 // DASHBOARD\",\"title\":\"Payroll KPIs & ApexCharts\",\"img\":\"assets/ui/clarity-ui-04-dashboard.jpg\",\"fit\":\"cover\"},{\"tag\":\"05 // CSV EXPORT\",\"title\":\"Filtered Report Modal (UTF-8 BOM)\",\"img\":\"assets/ui/clarity-ui-05-report.jpg\",\"fit\":\"cover\"},{\"tag\":\"06 // AI DROPZONE\",\"title\":\"PDF Résumé Upload Zone\",\"img\":\"assets/ui/clarity-ui-05b-ai-upload.jpg\",\"fit\":\"cover\"},{\"tag\":\"07 // AI THINKING\",\"title\":\"Local LLM Analysis State\",\"img\":\"assets/ui/clarity-ui-06-ai-loading.jpg\",\"fit\":\"cover\"},{\"tag\":\"08 // CANDIDATES\",\"title\":\"Ranked Candidates Board\",\"img\":\"assets/ui/clarity-ui-07-candidates.jpg\",\"fit\":\"cover\"},{\"tag\":\"09 // AI MODAL\",\"title\":\"Full AI Recommendation Report\",\"img\":\"assets/ui/clarity-ui-08-ai-modal.jpg\",\"fit\":\"cover\"},{\"tag\":\"10 // USER ADMIN\",\"title\":\"Roles, Freeze & Owner Protection\",\"img\":\"assets/ui/clarity-ui-09-users.jpg\",\"fit\":\"cover\"},{\"tag\":\"11 // PROFILE\",\"title\":\"Account Dropdown & Logout\",\"img\":\"assets/ui/clarity-ui-10-profile.jpg\",\"fit\":\"cover\"}]}"}]}}</script>
-  <script>
-(function () {
-  let db, ready = false, saving = false, known = { design: new Set(), software: new Set() };
-  const clean = o => JSON.parse(JSON.stringify(o));
-  window.cloudLoad = async function () {
-    try {
-      db = db || firebase.firestore();
-      const [d, s, set] = await Promise.all([db.collection('design').get({ source: 'server' }), db.collection('software').get({ source: 'server' }), db.collection('settings').doc('site').get({ source: 'server' })]);
-      const empty = d.empty && s.empty;
-      const seed = JSON.parse(document.getElementById('seed').textContent);
-      [['design', d], ['software', s]].forEach(([scope, snap]) => {
-        Object.keys(STATE[scope]).forEach(c => STATE[scope][c] = empty ? clean(seed[scope][c] || []) : []);
-        known[scope] = new Set(snap.docs.map(x => x.id));
-        snap.docs.map(x => x.data()).sort((a, b) => a.order - b.order).forEach(({ cat, order, ...item }) => (STATE[scope][cat] = STATE[scope][cat] || []).push(item));
-      });
-      if (set.exists) Object.assign(STATE.settings, set.data());
-      ready = true; STATE.dirty = false; render();
-      if (empty) await cloudSave();
-    } catch (e) { alert('Cloud load failed: ' + (e.code || e.message)); }
-  };
-  async function cloudSave() {
-    if (!ready) return alert('Cloud data is not loaded yet. Reload the page.');
-    if (saving) return;
-    if (/"data:/.test(JSON.stringify([STATE.design, STATE.software]))) return alert('Some images are stored inside the browser. Remove them and upload again.');
-    saving = true;
-    try {
-      const batch = db.batch(), next = { design: new Set(), software: new Set() };
-      ['design', 'software'].forEach(scope => {
-        Object.entries(STATE[scope]).forEach(([cat, items]) => items.forEach((item, order) => {
-          const id = cat + '__' + String(item.id).replace(/\//g, '-');
-          next[scope].add(id);
-          batch.set(db.collection(scope).doc(id), clean({ ...item, cat, order }));
-        }));
-        known[scope].forEach(id => { if (!next[scope].has(id)) batch.delete(db.collection(scope).doc(id)); });
-      });
-      batch.set(db.collection('settings').doc('site'), clean(STATE.settings));
-      await batch.commit();
-      known = next; STATE.dirty = false; persistLocal(); updateSyncBadge(); toast('Saved to cloud ✓');
-    } catch (e) { alert('Save failed: ' + (e.code || e.message)); }
-    finally { saving = false; }
+function openEditor(x){
+  const scope=route().page,isNew=!x;
+  draft=clean(x||{id:'proj-'+Date.now(),cat:route().cat==='all'?Object.keys(CATS[scope])[0]:route().cat,title:'',sub:'',year:String(new Date().getFullYear()),status:'draft',tags:[],url:'',github:'',images:[],order:0});
+  draft.images=draft.images||[];before=JSON.stringify(draft);
+  const inp=(k,l,full)=>`<label class="${full?'full':''}">${l}<input data-f="${k}" dir="auto" value="${esc(k==='tags'?(draft.tags||[]).join(', '):draft[k])}"></label>`;
+  ed.dataset.scope=scope;ed.dataset.new=isNew?'1':'';
+  ed.innerHTML=`<div class="dh"><h2>${isNew?'New project':'Edit project'}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="db"><div class="grid">${inp('title','Title',1)}${inp('sub','Subtitle',1)}${isNew?`<label>Section<select data-f="cat">${Object.entries(CATS[scope]).map(([k,v])=>`<option value="${k}" ${k===draft.cat?'selected':''}>${v}</option>`).join('')}</select></label>`:''}${inp('year','Year')}<label>Status<select data-f="status">${['live','draft'].map(s=>`<option value="${s}" ${s===draft.status?'selected':''}>${s==='live'?'Live':'Draft'}</option>`).join('')}</select></label>${inp('tags','Tags (comma separated)',1)}${inp('url','Live link',1)}${inp('github','GitHub link',1)}</div><h2 style="margin-top:22px">Images</h2><label class="btn solid">Upload images<input type="file" accept="image/*" multiple hidden data-up="-1"></label><div class="media" id="media"></div></div><div class="df">${isNew?'':'<button class="danger" data-act="del">Delete</button>'}<span class="sp"></span><button data-act="close">Cancel</button><button class="solid" data-act="save">Save</button></div>`;
+  media();ed.showModal();
+}
+function media(){$('#media').innerHTML=draft.images.map((m,i)=>`<div class="tile"><img src="${esc(m.src)}" alt=""><input data-cap="${i}" value="${esc(m.cap)}" placeholder="Caption" aria-label="Caption"><div class="acts"><button data-act="left" data-i="${i}" aria-label="Move earlier" ${i?'':'disabled'}>←</button><label class="btn">Swap<input type="file" accept="image/*" hidden data-up="${i}"></label><button class="danger" data-act="rm" data-i="${i}" aria-label="Remove">✕</button></div></div>`).join('')||'<span class="empty">No images</span>'}
+function close(){if(busy)return toast('Wait for the upload to finish');if(JSON.stringify(draft)===before||confirm('Discard your changes?'))ed.close()}
+async function upload(input){
+  const i=+input.dataset.up,files=[...input.files],target=draft,swap=target.images[i];input.value='';
+  busy++;$('[data-act=save]').disabled=true;
+  for(const f of files){
+    toast('Uploading '+f.name+'...');
+    try{const body=new FormData();body.append('file',f);body.append('upload_preset','portfolio_unsigned');
+      const r=await fetch('https://api.cloudinary.com/v1_1/iwzasyb8/image/upload',{method:'POST',body}),j=await r.json();
+      if(!r.ok)throw Error(j.error?.message||r.status);
+      if(swap)swap.src=j.secure_url;else target.images.push({src:j.secure_url,cap:f.name.replace(/\.[^.]+$/,'')});
+      media();toast('Uploaded')}catch(e){alert('Upload failed: '+e.message)}
   }
-  window.publishAll = cloudSave;
+  if(!--busy)$('[data-act=save]').disabled=false;
+}
+async function save(){
+  const s=ed.dataset.scope;
+  if(!draft.title.trim())return toast('Add a title first');
+  draft.count=draft.images.length;
+  const items=ed.dataset.new?reorder([draft,...list(s,draft.cat)]):[draft];
+  if(await run(()=>commit(s,items),'Saved'))ed.close();
+}
 
-  async function upload(file) {
-    const body = new FormData();
-    body.append('file', file);
-    body.append('upload_preset', 'portfolio_unsigned');
-    const res = await fetch('https://api.cloudinary.com/v1_1/iwzasyb8/image/upload', { method: 'POST', body });
-    const json = await res.json();
-    if (!res.ok) throw new Error(json.error ? json.error.message : res.status);
-    return json.secure_url;
-  }
-  window.handleMediaUpload = async function (input) {
-    const item = getEditingItem(), files = Array.from(input.files || []);
-    input.value = '';
-    if (!item || !files.length) return;
-    toast('Uploading...');
-    for (const f of files) {
-      try { item.images.push({ src: await upload(f), cap: f.name.replace(/\.[^.]+$/, '') }); renderMediaGrid(); toast('Uploaded ' + f.name); }
-      catch (e) { alert('Upload failed (' + f.name + '): ' + e.message); }
-    }
-  };
-  window.replaceMediaFile = async function (i, input) {
-    const item = getEditingItem(), file = input.files && input.files[0];
-    input.value = '';
-    if (!item || !file || !item.images[i]) return;
-    const target = item.images[i];
-    toast('Uploading...');
-    try { target.src = await upload(file); renderMediaGrid(); toast('Image replaced'); }
-    catch (e) { alert('Upload failed: ' + e.message); }
-  };
-  window.addEventListener('beforeunload', e => { if (STATE.dirty) { e.preventDefault(); e.returnValue = ''; } });
-})();
-  </script>
-  <script>
-    (function () {
-      const ADMIN_UID = '8SO6izED4ZgD2AQkpBeGFYammzi2';
-      const msg = document.getElementById('gate-msg');
-      const btn = document.getElementById('gate-btn');
-      if (!window.firebase || !firebase.auth) { msg.textContent = 'Firebase failed to load. Check your connection.'; return; }
-      firebase.initializeApp({
-        apiKey: 'AIzaSyBcLHUKj10kvaInR6Lu2Ofpi7to_-9UJx8',
-        authDomain: 'nader-portfolio-dash.firebaseapp.com',
-        projectId: 'nader-portfolio-dash',
-        appId: '1:686716541023:web:2bfe2d17b3d37a694e23ea'
-      });
-      const auth = firebase.auth();
-      auth.onAuthStateChanged(user => {
-        btn.disabled = false;
-        const ok = !!user && user.uid === ADMIN_UID;
-        document.documentElement.classList.toggle('locked', !ok);
-        if (ok) cloudLoad();
-        if (user && !ok) { msg.textContent = 'This account is not the admin.'; auth.signOut(); }
-      });
-      document.getElementById('gate-form').addEventListener('submit', async e => {
-        e.preventDefault();
-        msg.textContent = '';
-        btn.disabled = true;
-        try {
-          await auth.signInWithEmailAndPassword(
-            document.getElementById('gate-email').value.trim(),
-            document.getElementById('gate-pass').value);
-          document.getElementById('gate-pass').value = '';
-        } catch (err) {
-          msg.textContent = 'Sign in failed: ' + (err.code || err.message);
-        } finally { btn.disabled = false; }
-      });
-      document.getElementById('logout').addEventListener('click', () => auth.signOut());
-    })();
-  </script>
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-go],[data-act]');if(!b)return;
+  if(b.dataset.go){location.hash=b.dataset.go;return}
+  const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.row'),x=row&&find(row.dataset.key),s=route().page;
+  if(a==='add')openEditor();else if(a==='edit')openEditor(x);
+  else if(a==='toggle')run(()=>commit(s,[{...x,status:x.status==='live'?'draft':'live'}]),x.status==='live'?'Hidden':'Published');
+  else if(a==='up'||a==='down')move(x,list(s,x.cat).findIndex(y=>y.id===x.id)+(a==='up'?-1:1));
+  else if(a==='close')close();else if(a==='save')save();
+  else if(a==='del'){if(confirm(`Delete "${draft.title}" permanently?`)&&await run(()=>commit(ed.dataset.scope,[],draft),'Deleted'))ed.close()}
+  else if(a==='left'){[draft.images[i-1],draft.images[i]]=[draft.images[i],draft.images[i-1]];media()}
+  else if(a==='rm'){if(confirm('Remove this image?')){draft.images.splice(i,1);media()}}
+  else if(a==='read'){const m=inbox.find(m=>m.key===b.dataset.id);run(async()=>{await db.collection('inquiries').doc(m.key).update({unread:!m.unread});m.unread=!m.unread},'Updated')}
+  else if(a==='delmsg'){if(confirm('Delete this message?'))run(async()=>{await db.collection('inquiries').doc(b.dataset.id).delete();inbox=inbox.filter(m=>m.key!==b.dataset.id)},'Deleted')}
+  else if(a==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({settings,...data,inbox},null,2)],{type:'application/json'}));l.download='nader-portfolio-backup.json';l.click()}
+  else if(a==='out'){await firebase.auth().signOut();location.hash=''}
+});
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
+  if(t.id==='q'){search=t.value;$('#rows').innerHTML=rows()}
+  else if(f)draft[f]=f==='tags'?t.value.split(',').map(v=>v.trim()).filter(Boolean):t.value;
+  else if(t.dataset.cap)draft.images[t.dataset.cap].cap=t.value;
+});
+document.addEventListener('change',e=>{if(e.target.dataset.up)upload(e.target)});
+document.addEventListener('submit',e=>{if(e.target.id!=='set')return;e.preventDefault();
+  const next={...settings,...Object.fromEntries(new FormData(e.target))};
+  run(async()=>{await db.collection('settings').doc('site').set(next);settings=next},'Settings saved');
+});
+document.addEventListener('dragstart',e=>{dragId=e.target.closest?.('.row')?.dataset.key});
+document.addEventListener('dragover',e=>{const r=e.target.closest?.('.row');if(r&&dragId){e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));r.classList.add('over')}});
+document.addEventListener('drop',e=>{const r=e.target.closest?.('.row');if(!r||!dragId)return;e.preventDefault();const a=find(dragId),b=find(r.dataset.key);if(a&&b&&a!==b&&a.cat===b.cat)move(a,list(route().page,b.cat).findIndex(y=>y.id===b.id));else render()});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+const ed=$('#ed');ed.addEventListener('close',()=>document.body.append($('#toast')));ed.addEventListener('cancel',e=>{e.preventDefault();close()});
+addEventListener('hashchange',()=>{search='';render();scrollTo(0,0)});
+
+function show(id){['splash','gate','app'].forEach(k=>$('#'+k).hidden=k!==id)}
+async function load(){
+  try{
+    const get=n=>db.collection(n).get();
+    const[d,s,set]=await Promise.all([get('design'),get('software'),db.collection('settings').doc('site').get()]);
+    data={design:d.docs.map(x=>x.data()),software:s.docs.map(x=>x.data())};
+    if(set.exists)settings={...settings,...set.data()};
+    inbox=(await get('inquiries')).docs.map(x=>({...x.data(),key:x.id}));
+    show('app');render();
+  }catch(e){alert('Could not load: '+(e.code||e.message)+'. Reload the page.')}
+}
+if(!window.firebase?.firestore){show('gate');$('#err').textContent='Firebase did not load. Check your connection.'}else{
+  firebase.initializeApp({apiKey:'AIzaSyBcLHUKj10kvaInR6Lu2Ofpi7to_-9UJx8',authDomain:'nader-portfolio-dash.firebaseapp.com',projectId:'nader-portfolio-dash',appId:'1:686716541023:web:2bfe2d17b3d37a694e23ea'});
+  db=firebase.firestore();
+  firebase.auth().onAuthStateChanged(u=>{if(u&&u.uid===UID)load();else{show('gate');if(u)firebase.auth().signOut()}});
+  $('#login').addEventListener('submit',async e=>{e.preventDefault();$('#err').textContent='';try{await firebase.auth().signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value);$('#pw').value=''}catch(x){$('#err').textContent='Wrong email or password ('+x.code+')'}});
+}
+</script>
 </body>
 </html>
