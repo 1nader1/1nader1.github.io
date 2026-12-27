@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Nader Studio — Admin</title>
-<link rel="icon" href="assets/branding/asset-9-8.png">
+<title>Nader Studio - Admin</title>
+<link rel="icon" href="assets/branding/w.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08080a;--card:#111114;--field:#18181d;--line:#26262c;--text:#f5f5f7;--muted:#9a9aa5;--danger:#ff6b6b;--ok:#4ade80;color-scheme:dark}
@@ -43,6 +43,10 @@ h1{font:800 28px Syne,sans-serif}h2{font-size:15px;margin-bottom:12px}
 .info{flex:1;min-width:0}.info b{display:block;font-size:15px}.info span{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag,.info .tag{font-size:11px;color:var(--ok)}.off .tag,.off .info .tag{color:#fbbf24}
 .acts{display:flex;gap:6px}.move{display:none}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:140px}.chart i{flex:1;background:#fff;border-radius:3px 3px 0 0;min-height:2px}
+.bar{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;margin-bottom:6px;background:linear-gradient(90deg,#2a2a31 var(--w),transparent var(--w))}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
 .empty{text-align:center;color:var(--muted);padding:48px 16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
 dialog{margin:0 0 0 auto;height:100%;max-height:100%;width:min(520px,100%);background:var(--card);color:var(--text);border:0;border-left:1px solid var(--line)}
@@ -54,11 +58,11 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
 .tile{background:var(--field);border-radius:12px;padding:8px}.tile img{width:100%;height:96px;object-fit:contain}.tile input{font-size:12px;padding:5px 8px;margin:6px 0}
 .tile .acts{justify-content:space-between}.tile button,.tile .btn{min-height:30px;padding:2px 9px;font-size:12px}
 #toast{position:fixed;bottom:20px;left:50%;translate:-50%;background:#fff;color:#000;border-radius:999px;padding:8px 18px;z-index:9;white-space:nowrap}
-@media(max-width:700px){nav{width:100%;justify-content:space-between;gap:0}nav button{padding:6px 9px;font-size:12px}.kpis,.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-end}.move{display:inline-flex}h1{font-size:23px}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr!important}nav{width:100%;justify-content:space-between;gap:0}nav button{padding:6px 9px;font-size:12px}.kpis,.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}.acts{width:100%;justify-content:flex-end}.move{display:inline-flex}h1{font-size:23px}}
 </style>
 </head>
 <body>
-<div id="splash"><img src="assets/branding/asset-9-8.png" alt="Loading"></div>
+<div id="splash"><img src="assets/branding/w.png" alt="Loading"></div>
 <div id="gate" hidden><form id="login">
   <h1>Nader Studio</h1>
   <input id="em" type="email" placeholder="Email" autocomplete="username" required>
@@ -66,7 +70,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000
   <button class="solid">Sign in</button><div id="err" class="danger" role="alert"></div>
 </form></div>
 <div id="app" hidden>
-  <header><div class="wrap top"><div class="brand"><img src="assets/branding/asset-9-8.png" alt="">NADER STUDIO</div><nav id="nav"></nav></div></header>
+  <header><div class="wrap top"><div class="brand"><img src="assets/branding/w.png" alt="">NADER STUDIO</div><nav id="nav"></nav></div></header>
   <main class="wrap" id="view"></main>
 </div>
 <dialog id="ed"></dialog>
@@ -80,7 +84,7 @@ const CATS={design:{branding:'Branding',logos:'Logos',posters:'Posters',social:'
 const PAGES={overview:'Overview',design:'Design',software:'Software',inbox:'Inbox',settings:'Settings'};
 const FIELDS={'Profile':{siteTitle:'Main title',siteSubtitle:'Main subtitle',designTitle:'Design title',designSubtitle:'Design subtitle',designBio:'Design bio',engTitle:'Software title',engSubtitle:'Software subtitle',engBio:'Software bio'},'Contact':{email:'Email',phone:'Phone',github:'GitHub',linkedin:'LinkedIn',behance:'Behance',instagram:'Instagram'}};
 let settings={siteTitle:'NADER NIZAR',siteSubtitle:'Software Engineer & Art Director',designTitle:'SHAPING VISUAL IDENTITIES',designSubtitle:'Graphic Designer • 8 Years Craft',engTitle:'BUILDING SCALABLE SYSTEMS',engSubtitle:'Software Engineer • JUST CS ’26',email:'1nader1nizar1@gmail.com',phone:'+962777765515',github:'https://github.com/1nader1',linkedin:'https://linkedin.com/in/nader-rizq'};
-let data={design:[],software:[]},inbox=[],search='',db,draft,before,busy=0,dragId;
+let stats={},statsError='',range=30,data={design:[],software:[]},inbox=[],search='',db,draft,before,busy=0,dragId;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=o=>JSON.parse(JSON.stringify(o));
@@ -97,12 +101,27 @@ function render(){
   const unread=inbox.filter(m=>m.unread).length;
   $('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="${k===page?'on':''}" data-go="${k}">${v}${k==='inbox'&&unread?` (${unread})`:''}</button>`).join('');
   let h=`<div class="head"><h1>${PAGES[page]}</h1>${CATS[page]?'<button class="solid" data-act="add">+ Add project</button>':''}</div>`;
-  if(page==='overview')h+=`<div class="kpis">${[['design','Design works',data.design.length],['software','Software projects',data.software.length],['inbox','Unread messages',unread]].map(([go,l,n])=>`<button class="kpi" data-go="${go}">${l}<b>${n}</b></button>`).join('')}</div>`;
+  if(page==='overview')h=overview(unread);
   else if(CATS[page]){
     h+=`<div class="tabs">${[['all','All'],...Object.entries(CATS[page])].map(([k,v])=>`<button class="${k===cat?'on':''}" data-go="${page}/${k}">${v} (${k==='all'?data[page].length:list(page,k).length})</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Search..." aria-label="Search projects" value="${esc(search)}"><div id="rows">${rows()}</div>`;
   }else if(page==='inbox')h+=inbox.length?inbox.map(m=>`<div class="card"><b>${esc(m.from)}</b> <span class="tag">${m.unread?'● New':''}</span><p>${esc(m.topic)}</p><p>${esc(m.message)}</p><p><a style="color:var(--muted)" href="mailto:${esc(m.email)}">${esc(m.email)}</a></p><div class="acts" style="margin-top:10px"><button data-act="read" data-id="${m.key}">${m.unread?'Mark read':'Mark unread'}</button><button class="danger" data-act="delmsg" data-id="${m.key}">Delete</button></div></div>`).join(''):'<div class="card empty">No messages yet. The website form gets connected in the next step.</div>';
   else h+=`<form id="set">${Object.entries(FIELDS).map(([t,f])=>`<div class="card"><h2>${t}</h2><div class="grid">${Object.entries(f).map(([k,l])=>k.endsWith('Bio')?`<label class="full">${l}<textarea name="${k}" rows="3" dir="auto">${esc(settings[k])}</textarea></label>`:`<label>${l}<input name="${k}" dir="auto" value="${esc(settings[k])}"></label>`).join('')}</div></div>`).join('')}<button class="solid">Save settings</button></form><div class="head" style="margin-top:24px"><button data-act="export">Download backup</button><button class="danger" data-act="out">Sign out</button></div>`;
   $('#view').innerHTML=h;
+}
+function overview(unread){
+  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman'});
+  const days=Array.from({length:range},(_,i)=>day.format(Date.now()-(range-1-i)*864e5));
+  const rec=days.map(d=>stats[d]||{}),sum=k=>rec.reduce((n,r)=>n+(r[k]||0),0);
+  const items={};rec.forEach(r=>Object.entries(r.items||{}).forEach(([k,v])=>items[k]=(items[k]||0)+v));
+  const top=Object.entries(items).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rec.map(r=>r.visits||0));
+  const world=w=>top.reduce((n,[k,v])=>n+(k.startsWith(w+'_')?v:0),0);
+  const none='<div class="empty">No data in this period yet.</div>';
+  const bars=list=>{const t=list.reduce((n,x)=>n+x[1],0);return t?list.map(([l,v])=>`<div class="bar" style="--w:${Math.round(v/t*100)}%"><span>${esc(l)}</span><b>${v}</b></div>`).join(''):none};
+  return `<div class="head"><h1>Overview</h1><div class="acts">${[7,30,90].map(n=>`<button class="${n===range?'solid':''}" data-act="range" data-i="${n}">${n}D</button>`).join('')}</div></div>${statsError?`<div class="card danger">Visit data could not be loaded (${esc(statsError)}). Publish the new Firestore rules.</div>`:''}
+  <div class="kpis">${[['overview','Visits',sum('visits')],['overview','Clicks',sum('clicks')],['design','Design works',data.design.length],['software','Software projects',data.software.length],['inbox','Unread messages',unread]].map(([go,l,n])=>`<button class="kpi" data-go="${go}">${l}<b>${n}</b></button>`).join('')}</div>
+  <div class="card"><h2>Visits</h2>${sum('visits')?`<div class="chart">${rec.map((r,i)=>`<i style="height:${(r.visits||0)/max*100}%" title="${days[i]}: ${r.visits||0}"></i>`).join('')}</div><div class="axis"><span>${days[0]}</span><span>${days[range-1]}</span></div>`:none}</div>
+  <div class="card"><h2>Most clicked</h2>${bars(top.slice(0,8).map(([k,v])=>[k.replace('_',' / '),v]))}</div>
+  <div class="grid"><div class="card"><h2>Devices</h2>${bars([['Mobile',sum('mobile')],['Desktop',sum('desktop')]])}</div><div class="card"><h2>Interest</h2>${bars([['Design',world('design')],['Software',world('eng')]])}</div></div>`;
 }
 function rows(){
   const{page,cat}=route(),q=search.trim().toLowerCase();
@@ -148,7 +167,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-go],[data-act]');if(!b)return;
   if(b.dataset.go){location.hash=b.dataset.go;return}
   const a=b.dataset.act,i=+b.dataset.i,row=b.closest('.row'),x=row&&find(row.dataset.key),s=route().page;
-  if(a==='add')openEditor();else if(a==='edit')openEditor(x);
+  if(a==='range'){range=i;render()}else if(a==='add')openEditor();else if(a==='edit')openEditor(x);
   else if(a==='toggle')run(()=>commit(s,[{...x,status:x.status==='live'?'draft':'live'}]),x.status==='live'?'Hidden':'Published');
   else if(a==='up'||a==='down')move(x,list(s,x.cat).findIndex(y=>y.id===x.id)+(a==='up'?-1:1));
   else if(a==='close')close();else if(a==='save')save();
@@ -185,6 +204,8 @@ async function load(){
     data={design:d.docs.map(x=>x.data()),software:s.docs.map(x=>x.data())};
     if(set.exists)settings={...settings,...set.data()};
     inbox=(await get('inquiries')).docs.map(x=>({...x.data(),key:x.id}));
+    try{stats=Object.fromEntries((await get('stats')).docs.map(x=>[x.id,x.data()]));statsError=''}catch(e){statsError=e.code||e.message}
+    localStorage.setItem('ns_admin','1');
     show('app');render();
   }catch(e){alert('Could not load: '+(e.code||e.message)+'. Reload the page.')}
 }
