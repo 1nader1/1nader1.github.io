@@ -76,7 +76,8 @@
       if (key === 'design.social' && changed) o.slides = list(o.slides, (m, i) => ({ num: i + 1, title: m.cap, sub: '', img: m.src }));
       if (key === 'design.uiux') { o.mode = o.mode || 'mobile'; o.tag = o.tag || d.sub || ''; if (changed) { o.screens = list(o.screens, m => ({ tag: m.cap, mobTitle: m.cap, mobImg: m.src })); delete o.deskScreens; delete o.mobScreens; delete o.groups; } }
       if (key === 'software.uiux') { o.problem = o.problem || ''; o.solution = o.solution || ''; if (changed) { o.screens = list(o.screens, shot); delete o.groups; } }
-      if (key === 'software.frontend') { o.badge = o.badge || d.year; o.highlights = o.highlights || []; o.engineering = o.engineering || ''; o.note = o.note || ''; if (changed) o.frames = list(o.frames, shot); }
+      if (key === 'software.frontend') { o.badge = o.badge || initials(d.title); o.title = esc(o.title); if (d.highlights !== undefined) o.highlights = lines(d.highlights); set('engineering', d.engineering); o.highlights = o.highlights || []; o.engineering = o.engineering || ''; o.overview = o.overview || ''; o.note = o.note || ''; if (changed) o.frames = list(o.frames, shot); }
+      if (d.icon) { o.icon = d.icon; if (d.cat === 'uiux') { o.logo = d.icon; o.noMono = true; o.logoMonoCls = ''; } }
       return o;
     }
     const esc = t => String(t || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -84,15 +85,64 @@
     // New Full-Stack / Back-End / Mobile projects appear under the built-in showcase
     let extra = {};
     const native = window.renderCustomEngCategory;
+    const initials = t => String(t || '').split(/[\s|]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+    // New projects use the same card template as the built-in ones; empty parts are removed
+    function techCard(d, i) {
+      const key = 'x' + String(d.id).replace(/[^\w-]/g, ''), base = d.cat === 'mobile' ? 1 : 2;
+      TECH_PROJECTS[key] = { id: key, catKey: d.cat, num: String(base + i + 1).padStart(2, '0'), eyebrow: esc(d.sub), title: esc(d.title),
+        badgeType: 'text', badgeImg: esc(d.icon), badgeText: esc(initials(d.title)), repoUrl: url(d.github),
+        metrics: [{ k: 'Year', v: esc(d.year) }, { k: 'Screens', v: (d.images || []).length }],
+        overview: { problem: esc(d.problem), solution: esc(d.solution || d.desc), highlights: lines(d.highlights).map(esc), stack: (d.tags || []).map(esc) },
+        ...extras(d) };
+      const box = document.createElement('div');
+      box.innerHTML = renderTechShowcaseCard(key);
+      const t = TECH_PROJECTS[key], has = { arch: t.archNodes.length, data: t.dataCode || t.dataRows.length, adr: t.adrs.length };
+      box.querySelectorAll('button.ts-btn-pill').forEach(x => x.remove());
+      Object.keys(has).forEach(k => { if (!has[k]) { box.querySelector('#ts-panel-' + key + '-' + k).remove(); box.querySelector('.ts-tab[onclick*="\'' + k + '\'"]').remove(); } });
+      box.querySelectorAll('.ts-tab').forEach((b, n) => { b.textContent = b.textContent.replace(/^0\d/, '0' + (n + 1)); });
+      if (!has.arch && !has.data && !has.adr) box.querySelector('.ts-tabs').remove();
+      if (t.badgeImg) box.querySelector('.ts-badge').innerHTML = `<img src="${t.badgeImg}" alt="">`;
+      if (!url(d.github)) box.querySelectorAll('a.ts-btn-pill').forEach(x => x.remove());
+      box.querySelectorAll('.ts-box').forEach(x => { if (!x.querySelector('.ts-text:not(:empty), li, .ts-pill')) x.remove(); });
+      const grid = box.querySelector('.ts-ov-grid');
+      if (!grid.firstElementChild.children.length) { grid.firstElementChild.remove(); grid.style.gridTemplateColumns = '1fr'; }
+      const links = box.querySelector('.ts-head').lastElementChild;
+      if (url(d.url)) links.insertAdjacentHTML('afterbegin', `<a class="ts-btn-pill solid font-mono" href="${esc(d.url)}" target="_blank" rel="noopener">Live ↗</a>`);
+      box.querySelector('.ts-card').insertAdjacentHTML('beforeend', `<div class="ts-box" style="margin:16px 0 0;"><div class="ts-label font-mono">Screens</div><div style="display:flex;gap:10px;overflow-x:auto;">${(d.images || []).map(m => `<img src="${esc(m.src)}" alt="${esc(m.cap)}" loading="lazy" onclick="openLightbox(this.src,this.closest('.ts-card').querySelector('.ts-title').textContent,this.alt)" style="height:220px;max-width:100%;object-fit:contain;border-radius:10px;cursor:zoom-in;">`).join('')}</div></div>`);
+      return box.innerHTML;
+    }
+    // Optional diagram, data and decision tabs, written as "a | b | c" lines in the dashboard
+    const cells = t => lines(t).map(l => l.split('|').map(x => esc(x.trim())));
+    function extras(d) {
+      const nodes = (d.archOn ? cells(d.arch) : []).slice(0, 8).map(([title, sub = '', desc = ''], n) => ({ title, sub, desc, x: 12 + (n % 4) * 184, y: n < 4 ? 24 : 122, w: 148, h: 62 }));
+      return {
+        archTitle: 'SYSTEM FLOW', archNodes: nodes,
+        archEdges: nodes.slice(1).map((b, n) => { const a = nodes[n]; return a.y === b.y ? `M ${a.x + a.w} ${a.y + 31} L ${b.x} ${b.y + 31}` : `M ${a.x + 74} ${a.y + 62} L ${b.x + 74} ${b.y}`; }),
+        dataTabLabel: 'Data', dataLabel: 'Code', dataCode: d.dataOn ? d.code || '' : '', tableTitle: 'Data model', tableCol2: 'Type',
+        dataRows: (d.dataOn ? cells(d.rows) : []).map(([op, dir = '', note = '']) => ({ op, dir, note })),
+        adrs: (d.adrOn ? cells(d.adr) : []).map(([title, why = '', alt = ''], n) => ({ num: 'ADR ' + (n + 1), title, why, alt }))
+      };
+    }
+    const style = document.createElement('style');
+    style.textContent = '.ts-card[id^="tech-card-x"] .ts-inspector>div.font-mono:last-child{display:none!important}.eng-logo img,.ts-badge img{max-width:100%;max-height:100%;object-fit:contain}';
+    document.head.appendChild(style);
+    let icons = [];
     window.renderCustomEngCategory = function (cat) {
+      icons.forEach(d => {
+        const t = TECH_PROJECTS[/CLARITY/i.test(d.title) ? 'clarity' : /PALPET/i.test(d.title) ? 'pp' : /POCKET/i.test(d.title) ? 'pm' : ''];
+        if (t) { t.badgeType = 'img'; t.badgeImg = d.icon; }
+      });
       const done = native(cat);
       const more = cat === 'fullstack' ? [...(extra.fullstack || []), ...(extra.backend || [])] : cat === 'mobile' ? extra.mobile || [] : [];
-      document.getElementById('tracks-wrap').insertAdjacentHTML('beforeend', more.map(d => `<div class="eng-card" style="margin-top:22px;padding:22px;">
-        <h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><p>${esc(d.desc)}</p>
-        ${d.problem ? `<p><b>Problem:</b> ${esc(d.problem)}</p>` : ''}${d.solution ? `<p><b>Solution:</b> ${esc(d.solution)}</p>` : ''}
-        <p class="font-mono">${esc((d.tags || []).join(' • '))}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">${(d.images || []).map(m => `<img src="${esc(m.src)}" alt="${esc(m.cap)}" loading="lazy" style="max-width:100%;height:220px;object-fit:contain;">`).join('')}</div>
-        <p>${url(d.url) ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">Live</a> ` : ''}${url(d.github) ? `<a href="${esc(d.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}</p></div>`).join(''));
+      const stage = document.querySelector('#tracks-wrap .cat-stage');
+      if (stage) stage.insertAdjacentHTML('beforeend', more.map(techCard).join(''));
+      more.forEach(d => selectTechNode('x' + String(d.id).replace(/[^\w-]/g, ''), 0));
+      ENG_FRONTEND_PROJECTS.forEach(p => { const el = document.querySelector('#fe-card-' + CSS.escape(p.id) + ' .eng-logo'); if (el && p.icon) el.innerHTML = `<img src="${esc(p.icon)}" alt="">`; });
+      if (cat === 'frontend') document.querySelectorAll('#tracks-wrap [id^="fe-card-"]').forEach(card => {
+        card.querySelectorAll('.nar-item').forEach(n => { const body = n.lastElementChild; if (!body.textContent.trim()) n.remove(); });
+        card.querySelectorAll('a.eng-link[href=""]').forEach(x => x.remove());
+      });
       return done;
     };
     const fill = (arr, docs, cat, scope) => arr.splice(0, arr.length, ...docs.filter(d => d.cat === cat && (d.images || []).length).map(d => build(d, scope)));
@@ -105,6 +155,7 @@
       }
       if (so.length) {
         fill(ENG_UI_PROJECTS, so, 'uiux', 'software'); fill(ENG_FRONTEND_PROJECTS, so, 'frontend', 'software');
+        icons = so.filter(d => d.raw && d.icon && (d.cat === 'fullstack' || d.cat === 'mobile'));
         so.filter(d => !d.raw).forEach(d => (extra[d.cat] = extra[d.cat] || []).push(d));
       }
       const t = set.data() || {};
@@ -121,4 +172,45 @@
       if (currentMode !== 'gateway') renderWorld(currentMode);
     }).catch(() => {});
   } catch (e) {}
+})();
+
+// Thank-you dialog after a form is sent successfully
+(function () {
+  const toast = window.showToast;
+  window.showToast = function (msg) {
+    if (!/^(Brief sent|Call request sent)/.test(msg)) return toast(msg);
+    const d = document.createElement('dialog');
+    d.setAttribute('aria-labelledby', 'ty-title');
+    d.style.cssText = 'margin:auto;width:min(400px,calc(100% - 32px));padding:32px 24px;border-radius:22px;border:1px solid #2c2c33;background:#111114;color:#fff;text-align:center;';
+    d.innerHTML = '<div style="font-size:44px;line-height:1;">✓</div><h3 id="ty-title" style="margin:14px 0 8px;font-size:22px;">Thank you!</h3><p style="margin:0 0 22px;opacity:.75;line-height:1.7;">Your ' + (/^Call/.test(msg) ? 'call request' : 'message') + ' has been received. I’ll reply by email within 48 hours.</p><button type="button" autofocus style="border:0;border-radius:999px;background:#fff;color:#000;font-weight:700;padding:11px 34px;cursor:pointer;">Done</button>';
+    d.querySelector('button').onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.appendChild(d);
+    d.showModal();
+  };
+})();
+
+// Live preview: run one copy of the site at a time and stop painting the page behind it
+(function () {
+  const open = window.openFeLiveModal, close = window.closeFeLiveModal;
+  if (!open || !close) return;
+  const style = document.createElement('style');
+  style.textContent = '.fe-live-modal{backdrop-filter:none;background:#060608}body.live-open #app-scroll-root{visibility:hidden}body.live-open .fe-live-modal{visibility:visible}';
+  document.head.appendChild(style);
+  let paused = [];
+  window.openFeLiveModal = function (url, title) {
+    if (!document.body.classList.contains('live-open')) {
+      paused = [...document.querySelectorAll('.fe-stage iframe')].map(f => [f, f.src]);
+      paused.forEach(([f]) => { f.src = 'about:blank'; });
+    }
+    document.body.classList.add('live-open');
+    open(url, title);
+  };
+  window.closeFeLiveModal = function () {
+    if (!document.body.classList.contains('live-open')) return;
+    close();
+    document.body.classList.remove('live-open');
+    paused.forEach(([f, src]) => { f.src = src; });
+    paused = [];
+  };
 })();

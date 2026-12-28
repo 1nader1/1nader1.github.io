@@ -126,7 +126,7 @@ function overview(unread){
 function rows(){
   const{page,cat}=route(),q=search.trim().toLowerCase();
   const cats=cat==='all'?Object.keys(CATS[page]):[cat];
-  return cats.flatMap(c=>{const all=list(page,c);return all.map((x,i)=>({x,i,n:all.length}))}).filter(({x})=>!q||[x.title,x.sub,...(x.tags||[])].join(' ').toLowerCase().includes(q)).map(({x,i,n})=>`<div class="row ${x.status==='live'?'':'off'}" draggable="${!q}" data-key="${esc(x.cat+'|'+x.id)}">${x.images?.[0]?`<img class="thumb" src="${esc(x.images[0].src)}" alt="" loading="lazy">`:'<div class="thumb"></div>'}<div class="info"><b dir="auto">${esc(x.title)}</b><span dir="auto">${esc(x.sub)}</span><span class="tag">● ${x.status==='live'?'Live':'Draft'}${cat==='all'?' · '+CATS[page][x.cat]:''}</span></div><div class="acts"><button class="move" data-act="up" aria-label="Move up" ${i&&!q?'':'disabled'}>↑</button><button class="move" data-act="down" aria-label="Move down" ${i<n-1&&!q?'':'disabled'}>↓</button><button data-act="toggle">${x.status==='live'?'Hide':'Publish'}</button><button class="solid" data-act="edit">Edit</button></div></div>`).join('')||'<div class="empty">No projects here.</div>';
+  return cats.flatMap(c=>{const all=list(page,c);return all.map((x,i)=>({x,i,n:all.length}))}).filter(({x})=>!q||[x.title,x.sub,...(x.tags||[])].join(' ').toLowerCase().includes(q)).map(({x,i,n})=>`<div class="row ${x.status==='live'?'':'off'}" draggable="${!q}" data-key="${esc(x.cat+'|'+x.id)}">${x.icon||x.images?.[0]?`<img class="thumb" src="${esc(x.icon||x.images[0].src)}" alt="" loading="lazy">`:'<div class="thumb"></div>'}<div class="info"><b dir="auto">${esc(x.title)}</b><span dir="auto">${esc(x.sub)}</span><span class="tag">● ${x.status==='live'?'Live':'Draft'}${cat==='all'?' · '+CATS[page][x.cat]:''}</span></div><div class="acts"><button class="move" data-act="up" aria-label="Move up" ${i&&!q?'':'disabled'}>↑</button><button class="move" data-act="down" aria-label="Move down" ${i<n-1&&!q?'':'disabled'}>↓</button><button data-act="toggle">${x.status==='live'?'Hide':'Publish'}</button><button class="solid" data-act="edit">Edit</button></div></div>`).join('')||'<div class="empty">No projects here.</div>';
 }
 const find=key=>{const[c,...id]=key.split('|');return data[route().page].find(x=>x.cat===c&&x.id===id.join('|'))};
 function move(x,to){const s=route().page,a=list(s,x.cat),from=a.findIndex(y=>y.id===x.id);a.splice(to,0,...a.splice(from,1));run(()=>commit(s,reorder(a)),'Order saved')}
@@ -137,11 +137,22 @@ function openEditor(x){
   draft.images=draft.images||[];
   const raw=draft.raw?JSON.parse(draft.raw):{};
   draft.desc=draft.desc??raw.story??raw.desc??raw.overview??'';
-  if(scope==='software'){draft.problem=draft.problem??raw.problem??'';draft.solution=draft.solution??raw.solution??''}before=JSON.stringify(draft);
+  if(scope==='software'){draft.problem=draft.problem??raw.problem??'';draft.highlights=draft.highlights??(raw.highlights||[]).join('\n');draft.engineering=draft.engineering??raw.engineering??'';draft.solution=draft.solution??raw.solution??''}before=JSON.stringify(draft);
   const inp=(k,l,full)=>`<label class="${full?'full':''}">${l}<input data-f="${k}" dir="auto" value="${esc(k==='tags'?(draft.tags||[]).join(', '):draft[k])}"></label>`;
   ed.dataset.scope=scope;ed.dataset.new=isNew?'1':'';
-  ed.innerHTML=`<div class="dh"><h2>${isNew?'New project':'Edit project'}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="db"><div class="grid">${inp('title','Title',1)}${inp('sub','Subtitle',1)}${isNew?`<label>Section<select data-f="cat">${Object.entries(CATS[scope]).map(([k,v])=>`<option value="${k}" ${k===draft.cat?'selected':''}>${v}</option>`).join('')}</select></label>`:''}${inp('year','Year')}<label>Status<select data-f="status">${['live','draft'].map(s=>`<option value="${s}" ${s===draft.status?'selected':''}>${s==='live'?'Live':'Draft'}</option>`).join('')}</select></label>${['desc',...(scope==='software'?['problem','solution']:[])].map(k=>`<label class="full">${{desc:'Description / story',problem:'Problem',solution:'Solution'}[k]}<textarea data-f="${k}" rows="3" dir="auto">${esc(draft[k])}</textarea></label>`).join('')}${inp('tags','Tags (comma separated)',1)}${inp('url','Live link',1)}${inp('github','GitHub link',1)}</div><h2 style="margin-top:22px">Images</h2><label class="btn solid">Upload images<input type="file" accept="image/*" multiple hidden data-up="-1"></label><div class="media" id="media"></div></div><div class="df">${isNew?'':'<button class="danger" data-act="del">Delete</button>'}<span class="sp"></span><button data-act="close">Cancel</button><button class="solid" data-act="save">Save</button></div>`;
-  media();ed.showModal();
+  ed.innerHTML=`<div class="dh"><h2>${isNew?'New project':'Edit project'}</h2><button data-act="close" aria-label="Close">✕</button></div><div class="db"><h2>Icon</h2><div id="icon" class="acts" style="align-items:center;margin-bottom:16px"></div><div class="grid">${inp('title','Title',1)}${inp('sub','Subtitle',1)}${isNew?`<label>Section<select data-f="cat">${Object.entries(CATS[scope]).map(([k,v])=>`<option value="${k}" ${k===draft.cat?'selected':''}>${v}</option>`).join('')}</select></label>`:''}${inp('year','Year')}<label>Status<select data-f="status">${['live','draft'].map(s=>`<option value="${s}" ${s===draft.status?'selected':''}>${s==='live'?'Live':'Draft'}</option>`).join('')}</select></label>${['desc',...(scope==='software'?['problem','solution','highlights','engineering']:[])].map(k=>`<label class="full">${{desc:'Description / story',problem:'Problem',solution:'Solution',highlights:'Key points (one per line)',engineering:'Engineering & motion (Front-End only)'}[k]}<textarea data-f="${k}" rows="3" dir="auto">${esc(draft[k])}</textarea></label>`).join('')}${inp('tags','Tags (comma separated)',1)}${inp('url','Live link',1)}${inp('github','GitHub link',1)}</div>${scope==='software'?`<h2 style="margin-top:22px">Extra tabs (new Full-Stack, Back-End and Mobile projects)</h2>${[['archOn','Architecture diagram',[['arch','One box per line: Name | Type | Description (up to 8)']]],['dataOn','Data',[['code','Code sample'],['rows','Table, one row per line: Name | Type | Details']]],['adrOn','Decisions',[['adr','One per line: Decision | Why | Alternative']]]].map(([on,l,f])=>`<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-on="${on}" style="width:auto" ${draft[on]?'checked':''}>${l}</label><div id="box-${on}" ${draft[on]?'':'hidden'}>${f.map(([k,h])=>`<label>${h}<textarea data-f="${k}" rows="4" dir="auto">${esc(draft[k])}</textarea></label>`).join('')}</div>`).join('')}`:''}<h2 style="margin-top:22px">Images</h2><label class="btn solid">Upload images<input type="file" accept="image/*" multiple hidden data-up="-1"></label><div class="media" id="media"></div></div><div class="df">${isNew?'':'<button class="danger" data-act="del">Delete</button>'}<span class="sp"></span><button data-act="close">Cancel</button><button class="solid" data-act="save">Save</button></div>`;
+  media();iconBox();ed.showModal();
+}
+function iconBox(){$('#icon').innerHTML=`${draft.icon?`<img class="thumb" src="${esc(draft.icon)}" alt="Project icon">`:''}<label class="btn">${draft.icon?'Change icon':'Upload icon'}<input type="file" accept="image/*" hidden data-icon></label>${draft.icon?'<button data-act="noicon">Remove</button>':''}`}
+async function uploadIcon(input){
+  const file=input.files[0],target=draft;if(!file)return;
+  busy++;$('[data-act=save]').disabled=true;toast('Uploading...');
+  try{const body=new FormData();body.append('file',file);body.append('upload_preset','portfolio_unsigned');
+    const r=await fetch('https://api.cloudinary.com/v1_1/iwzasyb8/image/upload',{method:'POST',body}),j=await r.json();
+    if(!r.ok)throw Error(j.error?.message||r.status);
+    target.icon=j.secure_url;iconBox();toast('Icon uploaded');
+  }catch(e){alert('Upload failed: '+e.message)}
+  if(!--busy)$('[data-act=save]').disabled=false;
 }
 function media(){$('#media').innerHTML=draft.images.map((m,i)=>`<div class="tile"><img src="${esc(m.src)}" alt=""><input data-cap="${i}" value="${esc(m.cap)}" placeholder="Caption" aria-label="Caption"><div class="acts"><button data-act="left" data-i="${i}" aria-label="Move earlier" ${i?'':'disabled'}>←</button><label class="btn">Swap<input type="file" accept="image/*" hidden data-up="${i}"></label><button class="danger" data-act="rm" data-i="${i}" aria-label="Remove">✕</button></div></div>`).join('')||'<span class="empty">No images</span>'}
 function close(){if(busy)return toast('Wait for the upload to finish');if(JSON.stringify(draft)===before||confirm('Discard your changes?'))ed.close()}
@@ -173,7 +184,7 @@ document.addEventListener('click',async e=>{
   if(a==='range'){range=i;render()}else if(a==='add')openEditor();else if(a==='edit')openEditor(x);
   else if(a==='toggle')run(()=>commit(s,[{...x,status:x.status==='live'?'draft':'live'}]),x.status==='live'?'Hidden':'Published');
   else if(a==='up'||a==='down')move(x,list(s,x.cat).findIndex(y=>y.id===x.id)+(a==='up'?-1:1));
-  else if(a==='close')close();else if(a==='save')save();
+  else if(a==='noicon'){draft.icon='';iconBox()}else if(a==='close')close();else if(a==='save')save();
   else if(a==='del'){if(confirm(`Delete "${draft.title}" permanently?`)&&await run(()=>commit(ed.dataset.scope,[],draft),'Deleted'))ed.close()}
   else if(a==='left'){[draft.images[i-1],draft.images[i]]=[draft.images[i],draft.images[i-1]];media()}
   else if(a==='rm'){if(confirm('Remove this image?')){draft.images.splice(i,1);media()}}
@@ -187,7 +198,7 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
   else if(f)draft[f]=f==='tags'?t.value.split(',').map(v=>v.trim()).filter(Boolean):t.value;
   else if(t.dataset.cap)draft.images[t.dataset.cap].cap=t.value;
 });
-document.addEventListener('change',e=>{if(e.target.dataset.up)upload(e.target)});
+document.addEventListener('change',e=>{const on=e.target.dataset.on;if(on){draft[on]=e.target.checked;$('#box-'+on).hidden=!draft[on]}if(e.target.dataset.icon!==undefined)uploadIcon(e.target);if(e.target.dataset.up)upload(e.target)});
 document.addEventListener('submit',e=>{if(e.target.id!=='set')return;e.preventDefault();
   const next={...settings,...Object.fromEntries(new FormData(e.target))};
   run(async()=>{await db.collection('settings').doc('site').set(next);settings=next},'Settings saved');
