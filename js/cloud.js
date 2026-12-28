@@ -182,7 +182,7 @@
     const d = document.createElement('dialog');
     d.setAttribute('aria-labelledby', 'ty-title');
     d.style.cssText = 'margin:auto;width:min(400px,calc(100% - 32px));padding:32px 24px;border-radius:22px;border:1px solid #2c2c33;background:#111114;color:#fff;text-align:center;';
-    d.innerHTML = '<div style="font-size:44px;line-height:1;">✓</div><h3 id="ty-title" style="margin:14px 0 8px;font-size:22px;">Thank you!</h3><p style="margin:0 0 22px;opacity:.75;line-height:1.7;">Your ' + (/^Call/.test(msg) ? 'call request' : 'message') + ' has been received. I’ll reply by email within 24 hours.</p><button type="button" autofocus style="border:0;border-radius:999px;background:#fff;color:#000;font-weight:700;padding:11px 34px;cursor:pointer;">Done</button>';
+    d.innerHTML = '<div style="font-size:44px;line-height:1;">✓</div><h3 id="ty-title" style="margin:14px 0 8px;font-size:22px;">Thank you!</h3><p style="margin:0 0 22px;opacity:.75;line-height:1.7;">Your ' + (/^Call/.test(msg) ? 'call request' : 'message') + ' has been received. I’ll reply by email within a few hours.</p><button type="button" autofocus style="border:0;border-radius:999px;background:#fff;color:#000;font-weight:700;padding:11px 34px;cursor:pointer;">Done</button>';
     d.querySelector('button').onclick = () => d.close();
     d.onclose = () => d.remove();
     document.body.appendChild(d);
@@ -213,4 +213,11 @@
     paused.forEach(([f, src]) => { f.src = src; });
     paused = [];
   };
+})();
+
+// Share links: ?design or ?software opens the name page already set to that field
+(function () {
+  const q = new URLSearchParams(location.search);
+  const want = q.has('design') ? 'design' : q.has('software') ? 'eng' : null;
+  if (want && currentMode === 'gateway' && gwWorld !== want) toggleGatewayWorld();
 })();
