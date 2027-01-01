@@ -43,7 +43,7 @@ const DEFAULT_DATA = {
         partners: [
           { name: 'ADSTRA', yr: '2026', person: 'Khaled Bdair — Team Lead', quote: '“Nader consistently showed the ability to understand new concepts quickly and apply them effectively... I highly recommend him for any opportunity related to software development and information technology.”' },
           { name: 'DIMENSIONS', yr: '2024', person: 'Mustafa Dabaibeh — CEO (May–Aug 2024)', quote: '“Nader’s ability to learn and grow was found to be exceptional. He has shown strong analytic skills, problem-solving abilities, and dedication towards his work throughout.”' },
-          { name: 'POCKET MOUSE', yr: '2025', person: 'Beta Testers & JUST', quote: '“Zero-friction mDNS pairing and responsive trackpad latency - feels like native hardware.”' }
+          { name: 'POCKET MOUSE', yr: '2026', person: 'Beta Testers', quote: '“Responsive trackpad - feels like native hardware.”' }
         ]
       }
     };
